@@ -94,63 +94,96 @@ const progressList=document.createElement('section');progressList.className='pro
 progressList.innerHTML='<div class="progress-columns"><span>地點</span><span>已開啟 <b data-progress-count="opened"></b></span><span>已探索 <b data-progress-count="explored"></b></span></div><div class="progress-scroll" role="region" aria-label="航點進度" tabindex="0"><ul class="progress-rows"></ul><p class="progress-empty" hidden>本海圖尚未開放</p></div>';
 const progressRows=progressList.querySelector('.progress-rows'),progressScroll=progressList.querySelector('.progress-scroll');
 const footer=document.createElement('footer');footer.className='progress-footer';
-const reset=$('#reset-map');footer.append(reset);$('.chart-actions').remove();
-const quickButton=document.createElement('button');quickButton.type='button';quickButton.className='save-button';quickButton.id='progress-quick';quickButton.textContent='快速補登';footer.append(quickButton);
-const quick=document.createElement('section');quick.className='progress-inline';quick.hidden=true;quick.innerHTML='<h3>快速補登</h3><p>選擇遊戲中已發現的地點，補登它與必要前置。不會開啟其他支線。</p>';
-const editor=$('#progress-editor'),routeSelect=$('#route-progress-select'),routeApply=$('#complete-route');
-quick.append(routeSelect.closest('label'));
-const quickActions=document.createElement('div');quickActions.className='progress-quick-actions';
-const quickBack=document.createElement('button');quickBack.type='button';quickBack.textContent='返回清單';quickBack.id='progress-quick-back';
-const batch=$('#explored-batch');quickActions.append(quickBack,batch,routeApply);quick.append(quickActions);editor.remove();
-routeApply.classList.add('save-button');
+const reset=$('#reset-map');reset.addEventListener('click',()=>dismissPrerequisites(),{capture:true});footer.append(reset);$('.chart-actions').remove();
 const progressPane=document.createElement('section');progressPane.className='progress-inline';progressPane.hidden=true;
 const managementFeedback=document.createElement('p');managementFeedback.className='node-management-feedback';managementFeedback.setAttribute('role','status');
-management.append(progressList,quick,progressPane,managementFeedback,footer);
-let progressMode='list',progressReturn=null,quickRouteMap=null,listScroll=0;
+management.append(progressList,progressPane,managementFeedback,footer);
+let progressMap=null, pendingPrerequisites=null, confirmOrigin=null;
 const rowRefs=new Map();
-function selectProgressView(view,focus=null){
- if(view!=='list'&&progressMode==='list')listScroll=progressScroll.scrollTop;
- progressMode=view;progressList.hidden=view!=='list';footer.hidden=view!=='list';quick.hidden=view!=='quick';progressPane.hidden=view!=='inline';
- if(view==='list')progressScroll.scrollTop=listScroll;
- focus?.focus({preventScroll:true});
-}
-function openQuick(){selectProgressView('quick',routeSelect.disabled?quickBack:routeSelect);}
 const progressHost={
  element:progressPane,
  show(){
-  if(progressMode!=='inline')progressReturn={mode:progressMode,focus:document.activeElement};
-  selectProgressView('inline',progressPane.querySelector('[data-explored-dialog="cancel"]'));
+  confirmOrigin=document.activeElement;
+  progressPane.hidden=false;
+  progressPane.querySelector('[data-explored-dialog="cancel"]')?.focus({preventScroll:true});
  },
  hide(){
-  const previous=progressReturn;
-  progressReturn=null;
-  selectProgressView(previous?.mode||'list',management.open?previous?.focus:null);
+  const shouldRestore=management.open&&progressPane.contains(document.activeElement);
+  progressPane.hidden=true;
   progressPane.replaceChildren();
+  if(shouldRestore)confirmOrigin?.focus({preventScroll:true});
+  confirmOrigin=null;
  }
 };
-quickButton.onclick=openQuick;
-quickBack.onclick=()=>selectProgressView('list',quickButton);
-routeApply.addEventListener('click',()=>{
- if(!routeSelect.value)return;
- selectProgressView('list',quickButton);
-});
+function missingPrerequisites(map,code){
+ const result=[],seen=new Set([map.id+':'+code]);
+ let parent=map.nodes.find(n=>n.code===code)?.parent;
+ while(parent){
+  const [mapId,nodeCode]=parent,key=mapId+':'+nodeCode;
+  const parentMap=F.maps.find(m=>m.id===mapId),node=parentMap?.nodes.find(n=>n.code===nodeCode);
+  if(!node||seen.has(key)||F.nodeState(parentMap,nodeCode)==='locked')break;
+  seen.add(key);
+  if(!F.isOpened(mapId,nodeCode))result.push({map:parentMap,code:nodeCode});
+  parent=node.parent;
+ }
+ return result.reverse();
+}
+function dismissPrerequisites(restoreFocus=false){
+ const previous=pendingPrerequisites;
+ pendingPrerequisites=null;
+ if(!previous)return;
+ previous.panel.remove();
+ if(restoreFocus&&management.open)previous.input.focus({preventScroll:true});
+}
+function registerFromProgress(now,code,kind,missing=[]){
+ for(const entry of missing){
+  now.item.opened[entry.map.id]??={};
+  now.item.opened[entry.map.id][entry.code]=true;
+ }
+ if(kind==='explored')window.SubExplored.record(now.item,now.map.id,[code]);
+ else{
+  now.item.opened[now.map.id]??={};
+  now.item.opened[now.map.id][code]=true;
+ }
+ F.notice("");F.save();F.renderMap();
+}
+function promptPrerequisites(now,code,kind,input,missing){
+ const panel=document.createElement('div');panel.className='progress-prerequisites';
+ const prompt=document.createElement('p');prompt.setAttribute('role','status');
+ prompt.textContent='一起補登前置 '+missing.map(x=>x.map.id===now.map.id?x.code:x.map.name+' '+x.code).join('、')+'？';
+ panel.append(prompt);
+ const actions=document.createElement('div');actions.className='progress-prerequisite-actions';
+ for(const [choice,label] of [[false,'只勾這點'],[true,'一起勾']]){
+  const button=document.createElement('button');button.type='button';button.textContent=label;
+  if(choice)button.className='save-button';
+  button.onclick=()=>{
+   if(!management.open||!same(now,snapshot())||pendingPrerequisites?.panel!==panel)return;
+   dismissPrerequisites(true);
+   registerFromProgress(now,code,kind,choice?missingPrerequisites(now.map,code):[]);
+  };
+  actions.append(button);
+ }
+ panel.append(actions);input.closest('.progress-row').append(panel);
+ pendingPrerequisites={panel,input};
+ actions.firstElementChild.focus();
+}
 management.addEventListener('cancel',event=>{
- if(progressMode==='list')return;
- event.preventDefault();
- if(progressMode==='inline')window.SubExplored?.cancelInline(progressHost);else selectProgressView('list',quickButton);
+ if(pendingPrerequisites){event.preventDefault();dismissPrerequisites(true);}
+ else if(!progressPane.hidden){event.preventDefault();window.SubExplored?.cancelInline(progressHost);}
 });
 management.addEventListener('close',()=>{
  if(management.open)return;
+ dismissPrerequisites();
  window.SubExplored?.cancelInline(progressHost);
- selectProgressView('list');
 });
 function renderProgress(now){
  managementContext.textContent=' · '+now.item.name+'／'+now.map.name;
  managementFeedback.textContent=feedback.textContent;
- if(quickRouteMap!==now.map){
-  quickRouteMap=now.map;
+ if(progressMap!==now.map){
+  progressMap=now.map;
+  dismissPrerequisites();
   rowRefs.clear();progressRows.replaceChildren();
-  listScroll=progressScroll.scrollTop=0;
+  progressScroll.scrollTop=0;
   for(const node of now.map.nodes){
    const row=document.createElement('li');row.className='progress-row';row.dataset.progressNode=node.code;
    const place=document.createElement('span');place.className='progress-location';
@@ -169,7 +202,6 @@ function renderProgress(now){
   progressList.querySelector('.progress-empty').hidden=rowRefs.size>0;
  }
  const nodes=now.map.nodes.filter(node=>F.nodeState(now.map,node.code)!=='locked');
- quickButton.disabled=!nodes.length;
  reset.disabled=!nodes.length;
  for(const [code,{row,boxes}] of rowRefs){
   const locked=F.nodeState(now.map,code)==='locked';
@@ -186,9 +218,22 @@ progressRows.addEventListener('change',event=>{
  const input=event.target,code=input.closest('[data-progress-node]')?.dataset.progressNode;
  const now=snapshot();
  if(!code||input.disabled||!management.open||!same(utilityContext,now))return;
- if(input.dataset.progressMark==='opened')F.toggleProgressNode(code,progressHost);
- else if(input.dataset.progressMark==='explored')window.SubExplored?.toggleVisited(now.map.id,code,progressHost);
- renderProgress(now);
+ const kind=input.dataset.progressMark;
+ if(!['opened','explored'].includes(kind))return;
+ const checking=input.checked;
+ dismissPrerequisites();
+ window.SubExplored?.cancelInline(progressHost);
+ if(checking){
+  const missing=missingPrerequisites(now.map,code);
+  if(missing.length){
+   renderProgress(now);
+   promptPrerequisites(now,code,kind,input,missing);
+  }else registerFromProgress(now,code,kind);
+ }else{
+  if(kind==='opened')F.toggleProgressNode(code,progressHost);
+  else window.SubExplored?.toggleVisited(now.map.id,code,progressHost);
+  renderProgress(now);
+ }
 });
 // Detailed chart context remains available in the existing help dialog.
 for(const selector of ['.map-context-details','.map-key']){const element=$(selector);if(element)help.append(element);}
@@ -314,11 +359,10 @@ function show(options={}){const now=snapshot();if(!now.node||F.nodeState(now.map
 function showCode(code,focus){const item=F.workshop();item.selectedNode=code;show({focus});}
 function openUtility(dialog,trigger){close(false);if(management.open)management.close();if(help.open)help.close();utilityContext=snapshot();utilityReturn=trigger||document.activeElement;render();dialog.showModal();}
 function openManagement(options={}){
- listScroll=0;
- selectProgressView('list');
+ dismissPrerequisites();
+ progressScroll.scrollTop=0;
  renderProgress(snapshot());
  openUtility(management,options.trigger||managementButton);
- if(options.progress&&!quickButton.disabled)openQuick();
 }
 for(const dialog of [management,help])dialog.addEventListener('close',()=>{if(dialog.open)return;if(!management.open&&!help.open){utilityContext=null;if(utilityReturn?.isConnected)utilityReturn.focus({preventScroll:true});}});
 $('#node-opened-check').onchange=()=>{$('#node-register').click();render();};

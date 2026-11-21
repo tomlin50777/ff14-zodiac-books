@@ -8,59 +8,60 @@
   <link rel="stylesheet" href="assets/encyclopedia.css">
   <link rel="stylesheet" href="assets/submersible.css?v=49">
   <link rel="stylesheet" href="assets/themes.css">
-  <link rel="stylesheet" href="assets/submersible-v47.css?v=49">
-  <link rel="stylesheet" href="assets/submersible-v53.css?v=53">
-  <link rel="stylesheet" href="assets/submersible-required.css?v=56">
-  <link rel="stylesheet" href="assets/submersible-return.css?v=54">
-  <link rel="stylesheet" href="assets/submersible-parts.css?v=55">
-  <link rel="stylesheet" href="assets/submersible-node-ui.css?v=57">
-  <link rel="stylesheet" href="assets/submersible-controls.css?v=59">
-  <link rel="stylesheet" href="assets/submersible-milestones.css?v=61">
-  <link rel="stylesheet" href="assets/submersible-layout-v63.css?v=63">
-  <link rel="stylesheet" href="assets/submersible-badges-v64.css?v=64">
-  <link rel="stylesheet" href="assets/submersible-workshops-v65.css?v=70">
-  <link rel="stylesheet" href="assets/submersible-map-layout-v70.css?v=70">
+  <link rel="stylesheet" href="assets/submersible-foundation.css?v=100">
+
+
+
+
+
+
+
+
+
+
+
   <script src="assets/theme.js?v=51" defer></script>
   <script src="assets/submersible-data.js?v=97" defer></script>
   <script src="assets/submersible-engine.js?v=97" defer></script>
-  <script src="assets/submersible-state.js?v=97" defer></script>
+  <script src="assets/submersible-state.js?v=98" defer></script>
   <script src="assets/submersible-parts.js?v=94" defer></script>
-  <script src="assets/submersible.js?v=97" defer></script>
+  <script src="assets/submersible.js?v=99" defer></script>
   <script src="assets/submersible-collection.js?v=97" defer></script>
-  <script src="assets/submersible-explored.js?v=96" defer></script>
+  <script src="assets/submersible-explored.js?v=99" defer></script>
   <script src="assets/submersible-logbook.js?v=97" defer></script>
   <script src="assets/submersible-map-ui.js?v=97" defer></script>
-  <script src="assets/submersible-planner.js?v=97" defer></script>
-  <script src="assets/submersible-node-ui.js?v=97" defer></script>
+  <script src="assets/submersible-planner.js?v=99" defer></script>
+  <script src="assets/submersible-node-ui.js?v=99" defer></script>
   <link rel="stylesheet" href="assets/site-navigation.css?v=51">
   <script src="assets/site-navigation.js?v=50" defer></script>
-  <link rel="stylesheet" href="assets/submersible-viewport-v71.css?v=71">
-  <link rel="stylesheet" href="assets/submersible-visual-v72.css?v=72">
-  <link rel="stylesheet" href="assets/submersible-buttons-v73.css?v=73">
-  <link rel="stylesheet" href="assets/submersible-route-v74.css?v=74">
-  <link rel="stylesheet" href="assets/submersible-voyage-bar-v77.css?v=77">
-  <link rel="stylesheet" href="assets/submersible-voyage-bar-v78.css?v=78">
-  <link rel="stylesheet" href="assets/submersible-voyage-menu-v79.css?v=79">
-  <link rel="stylesheet" href="assets/submersible-recommendation-v80.css?v=80">
-  <link rel="stylesheet" href="assets/submersible-map-nodes-v80.css?v=80">
-  <link rel="stylesheet" href="assets/submersible-map-feedback-v80.css?v=80">
-  <link rel="stylesheet" href="assets/submersible-voyage-v81.css?v=82">
-  <link rel="stylesheet" href="assets/submersible-recommendation-v83.css?v=84">
-  <link rel="stylesheet" href="assets/submersible-blueprint-v85.css?v=85">
-  <link rel="stylesheet" href="assets/submersible-workshop-v85.css?v=85">
-  <link rel="stylesheet" href="assets/submersible-recommendation-v85.css?v=85">
-  <link rel="stylesheet" href="assets/submersible-reference-v86.css?v=86">
-  <link rel="stylesheet" href="assets/submersible-layout-v87.css?v=87">
-  <link rel="stylesheet" href="assets/submersible-countdown-v88.css?v=88">
-  <link rel="stylesheet" href="assets/submersible-compact-v89.css?v=89.1">
-  <link rel="stylesheet" href="assets/submersible-refinement-v90.css?v=90">
-  <link rel="stylesheet" href="assets/submersible-status-v91.css?v=91">
-  <link rel="stylesheet" href="assets/submersible-fixes-v92.css?v=92">
-  <link rel="stylesheet" href="assets/submersible-upgrade-v93.css?v=93">
-<link rel="stylesheet" href="assets/submersible-editor-v94.css">
-  <link rel="stylesheet" href="assets/submersible-tour-v95.css">
+  <link rel="stylesheet" href="assets/submersible-workspace.css?v=100">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <link rel="stylesheet" href="assets/submersible-editor.css?v=100">
+  <link rel="stylesheet" href="assets/submersible-tour.css?v=100">
   <script src="assets/submersible-tour-v95.js" defer></script>
-  <link rel="stylesheet" href="assets/submersible-progress-v96.css">
+  <link rel="stylesheet" href="assets/submersible-progress.css?v=100">
+  <link rel="stylesheet" href="assets/submersible-workshops.css?v=100">
 </head>
 <body class="page-book-submersible submersible-page fleet-tree-page voyage-v47">
   <header class="site-header shared-site-header">
@@ -153,11 +154,6 @@
               <div class="node-operation"><h4>安排航程 · 目前選擇的船</h4><button id="node-action" type="button" disabled>請先選擇節點</button><p id="node-voyage-help"></p></div>
               <p id="map-feedback" role="status" aria-live="polite"></p>
             </details>
-            <details id="progress-editor" class="progress-editor">
-              <summary>已有進度？快速補登</summary><p>選遊戲中已發現的地點，一次補登它與必要前置節點（含前一海域），不會把其他支線全部開啟。</p>
-              <label><span>已發現的節點</span><select id="route-progress-select"></select></label>
-              <button id="complete-route" type="button">補登此地點與必要前置</button>
-            </details>
             <div class="route-guide"><span>開圖參考主線 · 非計算結果</span><div id="route-chips"></div><p id="route-next">先從 B 開始。</p></div>
             <div class="chart-actions"><button id="reset-map" type="button">清除本海圖的開圖登記</button></div>
       <details class="command-section" data-workshop-detail><summary><span>現在該做什麼</span><small>查看主船建議與配置</small></summary><div class="command-head"><div><span class="command-kicker">FLAGSHIP ORDERS</span><h2 id="command-title">現在該做什麼</h2></div><span id="command-ship" class="command-ship">主工房 · 1 號艇 · Rank 3</span></div><div class="command-body"><div class="command-main"><span>系統推薦</span><h3 id="command-action">維持 1111，先用目前可選地點升級</h3><p id="command-copy">3 級時 C、D 即使顯示在遊戲內，也可能因最低等級不足而無法選取；這不是故障。</p></div><div class="command-build"><span>入門配置參考 · 非目前配裝</span><strong id="command-build">1111</strong><small id="command-build-copy">1=鯊魚；四碼依序為船體、船尾、船首、艦橋</small><button id="apply-build" type="button">填入主船設定（待儲存）</button></div><div class="command-target"><span>最近目標</span><strong id="command-target">Rank 7</strong><small id="command-target-copy">繼續探索溺沒海 B，準備前往 E</small></div></div></details>
@@ -188,7 +184,7 @@
       <p class="dialog-intro">此工房的四艘船、開圖與航程各自獨立保存。</p>
       <label>工房名稱<input id="workshop-name" type="text" maxlength="24" required></label>
       <label>帳號／角色備註<input id="workshop-note" type="text" maxlength="40" placeholder="例如：主帳號、個人部隊 A"></label>
-      <label>識別色<select id="workshop-color"><option value="blue">航海藍</option><option value="green">森綠</option><option value="purple">水晶紫</option><option value="red">酒紅</option><option value="gold">金砂</option></select></label>
+      <label>識別色<span class="workshop-color-control"><i id="workshop-color-preview" aria-hidden="true"></i><select id="workshop-color"></select></span></label>
       <p id="workshop-dialog-message" class="dialog-message" role="status"></p>
       <footer class="dialog-actions"><button id="delete-workshop" class="danger-button" type="button">刪除工房</button><span></span><button type="button" data-close-dialog="workshop-dialog">取消</button><button class="save-button" type="submit">儲存工房</button></footer>
     </form>

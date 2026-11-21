@@ -30,9 +30,6 @@
 #map-progress-dialog .progress-inline{margin-top:16px;min-height:0;overflow:auto;overscroll-behavior:contain}
 #map-progress-dialog .progress-inline h3{margin:0;font-size:18px;font-weight:650}
 #map-progress-dialog .progress-inline p{margin:8px 0;color:var(--theme-muted);line-height:1.6}
-#map-progress-dialog .progress-quick-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0 0}
-#map-progress-dialog .progress-quick-actions :is(#explored-batch,#complete-route){margin:0;width:auto;min-height:40px;font-size:13px}
-#map-progress-dialog .progress-quick-actions #complete-route{margin-inline-start:auto}
 #map-progress-dialog .node-management-feedback{flex:none;margin:0;padding:8px 0 0}
 #map-progress-dialog .progress-empty{margin:0;padding:16px;color:var(--theme-muted)}
 #map-progress-dialog :is(button,input,select,.progress-scroll):focus-visible{outline:3px solid var(--theme-accent);outline-offset:2px}
@@ -47,9 +44,18 @@
  #map-progress-dialog .progress-footer{gap:6px}
  #map-progress-dialog .progress-footer button{padding-inline:8px}
 }
-#map-progress-dialog .progress-inline fieldset{min-width:0;margin:14px 0;padding:10px 12px;border:1px solid var(--theme-line);border-radius:8px}
 #map-progress-dialog .progress-inline legend{padding:0 5px;color:var(--theme-muted);font-size:13px}
-#map-progress-dialog .progress-inline :is(.explored-modes,.explored-grid) label{margin:0;min-height:36px}
-#map-progress-dialog .progress-inline :is(input[type=checkbox],input[type=radio]){display:inline-block;flex:none;width:17px;min-width:17px;height:17px;min-height:17px;margin:1px 0;padding:0;accent-color:var(--theme-accent)}
 #map-progress-dialog .progress-inline .explored-dialog-actions{justify-content:flex-end;margin-top:14px}
 #map-progress-dialog .progress-inline .explored-dialog-actions button.primary-action{background:#255d91;border-color:#255d91;color:#fff}
+
+#map-progress-dialog .progress-prerequisites{
+ grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;
+ flex-wrap:wrap;gap:8px 12px;padding:8px 10px;margin:0 0 8px;
+ background:var(--theme-surface);border:1px solid var(--theme-line);border-radius:8px
+}
+#map-progress-dialog .progress-prerequisites p{margin:0;font-size:13px;line-height:1.5}
+#map-progress-dialog .progress-prerequisite-actions{display:flex;gap:6px;margin-inline-start:auto}
+#map-progress-dialog .progress-prerequisite-actions button{min-height:36px;padding:5px 10px;font-size:13px}
+#map-progress-dialog .progress-footer{justify-content:flex-end}
+#map-progress-dialog .node-management-feedback:empty{display:none}
+#map-progress-dialog .progress-inline:not([hidden]){flex:none;max-height:45%;padding:12px;border:1px solid var(--theme-line);border-radius:8px}

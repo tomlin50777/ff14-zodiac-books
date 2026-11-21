@@ -31,6 +31,71 @@
 | `submersible.html` | 艦隊航海室：多工房、每組四船與 8 種航海圖標記 |
 | `submersible-manual.html` | 潛航手冊：台服 7.3 零件、能力、解鎖與收益方向 |
 
+## 潛艇樣式整理（v100）
+
+- 潛艇主頁原有的 43 個樣式表整理成 10 個，保留原先規則、引用順序及主題，不改畫面、資料和功能。
+- 潛艇主頁專用樣式採固定檔名。往後依用途修改既有樣式，用 HTML 的 `?v=` 更新快取，不按版號另開檔案。
+- 這是 v100 完整版。請解壓至新資料夾，開啟 `index.html` 即可使用，無須先套用補丁。若要更新既有 Git 工作目錄，保留 `.git` 和自己的檔案；僅覆蓋不會自動刪除下列舊 CSS。
+
+<details><summary>v100 已移除的舊 CSS</summary>
+
+```text
+assets/submersible-badges-v64.css
+assets/submersible-blueprint-v85.css
+assets/submersible-buttons-v73.css
+assets/submersible-compact-v89.css
+assets/submersible-controls.css
+assets/submersible-countdown-v88.css
+assets/submersible-editor-v94.css
+assets/submersible-fixes-v92.css
+assets/submersible-layout-v63.css
+assets/submersible-layout-v87.css
+assets/submersible-map-feedback-v80.css
+assets/submersible-map-layout-v69.css
+assets/submersible-map-layout-v70.css
+assets/submersible-map-nodes-v80.css
+assets/submersible-milestones.css
+assets/submersible-node-ui.css
+assets/submersible-parts.css
+assets/submersible-progress-v96.css
+assets/submersible-recommendation-v80.css
+assets/submersible-recommendation-v83.css
+assets/submersible-recommendation-v85.css
+assets/submersible-reference-v86.css
+assets/submersible-refinement-v90.css
+assets/submersible-required.css
+assets/submersible-return.css
+assets/submersible-route-v74.css
+assets/submersible-status-v91.css
+assets/submersible-tour-v95.css
+assets/submersible-upgrade-v93.css
+assets/submersible-v47.css
+assets/submersible-v53.css
+assets/submersible-viewport-v71.css
+assets/submersible-visual-v72.css
+assets/submersible-voyage-bar-v75.css
+assets/submersible-voyage-bar-v76.css
+assets/submersible-voyage-bar-v77.css
+assets/submersible-voyage-bar-v78.css
+assets/submersible-voyage-menu-v79.css
+assets/submersible-voyage-v81.css
+assets/submersible-workshop-v85.css
+assets/submersible-workshops-v65.css
+assets/submersible-workshops-v98.css
+```
+
+</details>
+
+## 海圖進度管理（v99）
+
+- 海圖與推薦欄入口共用一張清單，直接登記已開啟、已探索。
+- 勾選缺前置的航點時可在原列補登前置。只把前置標為已開啟，不推定探索。
+
+## 工房識別與排版（v98）
+
+- 工房識別色擴至 12 色，左欄色點與總覽色條一致。保留舊存檔配色；新工房優先選最少使用的色。
+- 長名稱及帳號維持單行，船況與齒輪保留完整。只加寬桌面工房欄，保留既有船況與航行規則。
+
 ## 潛艇資料：台服 7.3（v97）
 
 - 自 v96 保留進度管理及既有存檔格式。上限 R135，南蒼茫洋開放 N～T，北洋不納入台服 7.3 規劃。

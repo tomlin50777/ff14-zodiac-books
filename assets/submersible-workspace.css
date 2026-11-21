@@ -1,0 +1,1425 @@
+/* viewport-v71 */
+/* v71: one viewport, independent work areas. Only presentation changes.
+   The map image, SVG and hotspots still share the original proportional frame. */
+html:has(body.voyage-v47){height:100%;overflow:hidden}
+body.voyage-v47{height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.voyage-v47>.site-header{flex:none}
+.voyage-v47>main{display:flex;flex:1;flex-direction:column;min-height:0;overflow:hidden}
+.voyage-v47 .section-nav{flex:none}
+.voyage-v47 .fleet-layout{flex:1;min-height:0;height:auto;padding-block:12px;overflow:auto;overscroll-behavior:contain;align-content:start}
+.voyage-v47 .voyage-main{min-height:0}
+.voyage-v47 .map-viewport{position:static;display:flex;flex-direction:column;gap:10px;height:auto;justify-content:flex-start;align-items:stretch}
+.voyage-v47 .map-viewport>.map-utility-toolbar{flex:none;margin:0}
+.voyage-v47 .map-chart-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 8px;min-width:0}
+.voyage-v47 .map-chart-layout>#map-tabs{grid-column:1;grid-row:1;display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;min-width:0;margin:0;padding:0}
+.voyage-v47 .map-chart-layout>#map-tabs button{box-sizing:border-box;min-width:0;max-width:100%;padding-inline:9px;white-space:normal;overflow-wrap:anywhere}
+.voyage-v47 .map-chart-layout>#map-tabs button[aria-selected="true"]{box-shadow:inset 0 0 0 1px currentColor;font-weight:800}
+.voyage-v47 .map-canvas{grid-column:1;grid-row:2;min-width:0;min-height:0}
+.voyage-v47 .map-canvas>.map-frame{width:100%;max-width:100%;height:auto;max-height:none;margin:0;border-radius:7px;overflow:visible}
+.voyage-v47 .map-chart-layout>.map-side-info{grid-column:1;grid-row:3;min-width:0;min-height:0}
+.voyage-v47 .map-side-info>.chart-progress{display:block}
+.voyage-v47 .map-side-info>.chart-progress>.progress-track{width:100%;margin:6px 0}
+.voyage-v47 .map-side-info #map-explored-summary{margin-top:3px}
+.voyage-v47 .map-side-info .map-milestone-index{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.voyage-v47 .map-side-info .map-milestone-index button{text-align:left;overflow-wrap:anywhere}
+
+/* Compact/zoomed layouts scroll inside the workspace instead of clipping a
+   fixed-height three-column grid. The document itself never needs to scroll. */
+@media(max-width:1150px){
+ .voyage-v47 .fleet-layout{display:block}
+ .voyage-v47 .fleet-sidebar{margin-bottom:14px}
+ .voyage-v47 .voyage-main{display:block}
+ .voyage-v47 #chart-room{height:auto;overflow:visible}
+}
+@media(min-width:1151px){
+ .voyage-v47 .fleet-layout{overflow:hidden;align-items:stretch;align-content:stretch}
+ .voyage-v47 .fleet-sidebar{position:static;top:auto;height:100%;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+ .voyage-v47 .voyage-main{display:flex;flex-direction:column;overflow:hidden}
+ .voyage-v47 #storage-status:not([hidden]){flex:none;max-height:25%;overflow:auto;margin:0 0 8px}
+ .voyage-v47 #chart-room{flex:1;grid-template-rows:min-content minmax(0,1fr);align-items:stretch;overflow:hidden}
+ .voyage-v47 .workshop-deck{min-height:0;max-height:35vh;max-height:35dvh;overflow:auto;overscroll-behavior:contain}
+ .voyage-v47 .chart-console{grid-row:1 / 3;height:100%;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+ .voyage-v47 .chart-console>*{flex-shrink:0}
+ .voyage-v47 .chart-console>.console-pane{flex:1 0 auto}
+ .voyage-v47 .console-pane>.inline-planner{flex:1 0 auto}
+ .voyage-v47 .map-area{min-height:0;overflow:hidden}
+ .voyage-v47 .map-viewport{height:100%;min-height:0;overflow:auto;overscroll-behavior:contain}
+ .voyage-v47 .map-chart-layout{flex:1 0 auto}
+
+ /* The canvas gets the exact row height after the toolbar/tabs. This avoids
+    hard-coded header deductions and the old 520px chart-height ceiling. */
+ @supports(container-type:size){
+  @container sea-chart (min-width:580px){
+   .voyage-v47 .map-chart-layout{flex:1 0 280px;grid-template-columns:minmax(0,1fr) minmax(176px,.35fr);grid-template-rows:auto minmax(0,1fr);min-height:280px}
+   .voyage-v47 .map-chart-layout>#map-tabs{grid-column:1 / -1;grid-row:1}
+   .voyage-v47 .map-canvas{grid-column:1;grid-row:2;container-type:size;display:grid;justify-items:center;align-items:start}
+   .voyage-v47 .map-canvas>.map-frame{width:min(100cqw,calc(100cqh * var(--map-aspect,1)));max-width:100%;margin:0}
+   .voyage-v47 .map-chart-layout>.map-side-info{grid-column:2;grid-row:2;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+  }
+  @container sea-chart (min-width:800px){
+   .voyage-v47 .map-chart-layout{grid-template-columns:112px minmax(0,1fr) minmax(176px,.45fr);grid-template-rows:minmax(0,1fr)}
+   .voyage-v47 .map-chart-layout>#map-tabs{grid-column:1;grid-row:1;flex-direction:column;flex-wrap:nowrap;overflow:auto;overscroll-behavior:contain}
+   .voyage-v47 .map-chart-layout>#map-tabs button{flex:none;width:100%;padding-inline:6px}
+   .voyage-v47 .map-canvas{grid-column:2;grid-row:1}
+   .voyage-v47 .map-chart-layout>.map-side-info{grid-column:3;grid-row:1}
+  }
+ }
+}
+
+/* visual-v72 */
+/* v72: the approved navy / cyan / slate control hierarchy.
+   Presentation only. Do not redefine theme variables, workspace geometry,
+   map assets, node states, route colors, or milestone/icon colors here. */
+body.voyage-v47 {
+  --ui72-navy: #0b3d56;
+  --ui72-navy-hover: #15516c;
+  --ui72-white: #f7fcff;
+  --ui72-slate: #527487;
+  --ui72-slate-hover: #43677b;
+  --ui72-line: #91b7c6;
+  --ui72-cyan-soft: #e3f2f2;
+  --ui72-cyan: #c2e7f0;
+  --ui72-ink: #15394c;
+  --ui72-muted: #426274;
+  --ui72-route: #b7cbd5;
+  --ui72-locked: #d6e1e5;
+  --ui72-locked-ink: #506571;
+  --ui72-orange: #ad4a0d;
+  --ui72-orange-hover: #963c08;
+  --ui72-edge: #ee9b3f;
+}
+html[data-theme="night"] body.voyage-v47 {
+  --ui72-cyan-soft: #223e4b;
+  --ui72-cyan: #2a5868;
+  --ui72-ink: #edf7fb;
+  --ui72-muted: #bed6df;
+  --ui72-route: #344f61;
+  --ui72-locked: #2b3b49;
+  --ui72-locked-ink: #a6bac4;
+}
+
+/* Selected book tab; the page/header backgrounds remain theme-owned. */
+body.voyage-v47 .section-nav .section-link.active {
+  background: var(--ui72-navy);
+  border-color: var(--ui72-navy);
+  color: var(--ui72-white);
+}
+body.voyage-v47 .section-nav .section-link.active small { color: var(--ui72-white); }
+body.voyage-v47 .section-nav .section-link.active:hover { background: var(--ui72-navy-hover); }
+
+/* Workshop identity stripes remain the user's original workshop colors. */
+body.voyage-v47 .workshop-tree-branch.current {
+  background: var(--ui72-cyan-soft);
+  border-top-color: var(--ui72-navy);
+  border-right-color: var(--ui72-navy);
+  border-bottom-color: var(--ui72-navy);
+  box-shadow: 0 0 0 1px var(--ui72-navy);
+}
+body.voyage-v47 .tree-workshop { color: var(--ui72-ink); font-weight: 800; }
+body.voyage-v47 .tree-workshop > .workshop-note { color: var(--ui72-muted); font-weight: 600; }
+body.voyage-v47 .tree-ships .tree-ship-select { color: var(--ui72-ink); }
+body.voyage-v47 .tree-ships .tree-ship-select[aria-current="true"] {
+  background: var(--ui72-cyan);
+  border-color: var(--ui72-navy);
+  box-shadow: inset 0 0 0 1px var(--ui72-navy);
+}
+body.voyage-v47 .compact-ship-heading > b { font-weight: 800; }
+body.voyage-v47 .compact-ship-heading > small { color: var(--ui72-muted); font-weight: 600; }
+body.voyage-v47 .workshop-deck-heading strong { color: var(--ui72-ink); font-weight: 800; }
+body.voyage-v47 .workshop-deck-heading small { color: var(--ui72-muted); }
+
+/* Keep v71's three rows, ellipses, gear hit targets, and deck breakpoints. */
+body.voyage-v47 .deck-select { color: var(--ui72-ink); font-weight: 700; }
+body.voyage-v47 .deck-ship-title b { font-weight: 800; }
+body.voyage-v47 .deck-ship-title small,
+body.voyage-v47 .deck-route,
+body.voyage-v47 .deck-return { color: var(--ui72-muted); font-weight: 600; }
+body.voyage-v47 .deck-ship.selected {
+  background: var(--ui72-navy);
+  border-color: var(--ui72-line);
+  box-shadow: inset 0 0 0 1px var(--ui72-navy);
+}
+body.voyage-v47 .deck-ship.selected .deck-select,
+body.voyage-v47 .deck-ship.selected .deck-ship-title small,
+body.voyage-v47 .deck-ship.selected .deck-route,
+body.voyage-v47 .deck-ship.selected .deck-return { color: var(--ui72-white); }
+body.voyage-v47 .deck-ship.selected .ship-status { color: #d2e8f3; }
+body.voyage-v47 .deck-ship.selected .ship-status.status-sailing { color: #9fe7ff; }
+body.voyage-v47 .deck-ship.selected .ship-status.status-due { color: #ffd09a; }
+body.voyage-v47 .deck-ship.selected .ship-status.status-ready { color: #b3f2cd; }
+body.voyage-v47 .deck-settings {
+  color: var(--ui72-ink);
+  background: var(--ui72-cyan-soft);
+  border: 1px solid var(--ui72-line);
+}
+body.voyage-v47 .deck-ship.selected .deck-settings {
+  color: var(--ui72-white);
+  background: var(--ui72-navy);
+  border-color: var(--ui72-line);
+}
+body.voyage-v47 .deck-settings:hover { background: var(--ui72-cyan); }
+body.voyage-v47 .deck-ship.selected .deck-settings:hover { background: var(--ui72-navy-hover); }
+
+/* Sea selection: slate base, navy active state and a non-layout-shifting edge.
+   A locked sea remains clickable for its existing version notice. */
+body.voyage-v47 .map-chart-layout > #map-tabs button {
+  background: var(--ui72-slate);
+  border-color: var(--ui72-line);
+  color: var(--ui72-white);
+  font-size: 13px;
+  font-weight: 800;
+}
+body.voyage-v47 .map-chart-layout > #map-tabs button:hover:not(.locked):not(:disabled) { background: var(--ui72-slate-hover); }
+body.voyage-v47 .map-chart-layout > #map-tabs button.locked:not([aria-selected="true"]),
+body.voyage-v47 .map-chart-layout > #map-tabs button:disabled {
+  background: var(--ui72-locked);
+  border-color: var(--ui72-line);
+  color: var(--ui72-locked-ink);
+  opacity: 1;
+}
+body.voyage-v47 .map-chart-layout > #map-tabs button[aria-selected="true"] {
+  background: var(--ui72-navy);
+  border-color: var(--ui72-navy);
+  color: var(--ui72-white);
+  box-shadow: inset 5px 0 0 var(--ui72-edge);
+  opacity: 1;
+}
+body.voyage-v47 .map-chart-layout > #map-tabs button[aria-selected="true"]:hover:not(:disabled) { background: var(--ui72-navy-hover); }
+body.voyage-v47 .map-utility-toolbar button {
+  background: var(--ui72-slate);
+  border-color: var(--ui72-line);
+  color: var(--ui72-white);
+  font-weight: 800;
+}
+body.voyage-v47 .map-utility-toolbar button:hover:not(:disabled) { background: var(--ui72-slate-hover); }
+
+/* Information rail: preserve the original progress value, route stripes and
+   milestone/status icon colors. Only the surfaces and type hierarchy change. */
+body.voyage-v47 .map-side-info > .chart-progress > div:first-child {
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: var(--ui72-navy);
+  color: var(--ui72-white);
+  font-size: 13px;
+  font-weight: 800;
+}
+body.voyage-v47 .map-side-info .chart-progress #map-count { color: var(--ui72-white); }
+body.voyage-v47 .map-side-info > .chart-progress > .progress-track {
+  height: 10px;
+  background: var(--ui72-route);
+}
+body.voyage-v47 .map-side-info > .chart-progress > small,
+body.voyage-v47 .map-side-info #map-explored-summary {
+  color: var(--ui72-ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+body.voyage-v47 .map-side-info > .map-layer-index { font-size: 12px; }
+body.voyage-v47 .map-side-info .map-route-index li {
+  background: var(--ui72-route);
+  color: var(--ui72-ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+body.voyage-v47 .map-side-info .map-route-index strong { font-weight: 800; }
+body.voyage-v47 .map-side-info .map-milestone-legend {
+  color: var(--ui72-ink);
+  font-size: 11px;
+  font-weight: 600;
+}
+body.voyage-v47 .map-side-info > .map-key,
+body.voyage-v47 .map-side-info > .map-key small {
+  color: var(--ui72-ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+/* Right-hand controls are part of the same hierarchy, not a separate theme. */
+body.voyage-v47 .console-tabs button { color: var(--ui72-ink); font-weight: 800; }
+body.voyage-v47 .console-tabs button[aria-selected="true"] {
+  background: var(--ui72-navy);
+  color: var(--ui72-white);
+  box-shadow: none;
+}
+body.voyage-v47 .console-tabs button[aria-selected="true"]:hover { background: var(--ui72-navy-hover); }
+body.voyage-v47 #console-next .planner-purpose,
+body.voyage-v47 #console-next #planner-mode { color: var(--ui72-ink); font-weight: 700; }
+body.voyage-v47 #console-next .planner-purpose { font-size: 13px; }
+body.voyage-v47 #console-next #next-step-title { color: var(--ui72-ink); font-weight: 800; }
+body.voyage-v47 #console-next #next-step-copy { color: var(--ui72-muted); font-weight: 600; }
+body.voyage-v47 #console-next .required-editor > summary,
+body.voyage-v47 #console-next .planner-limit-label {
+  color: var(--ui72-ink);
+  font-weight: 700;
+}
+body.voyage-v47 #console-next .planner-strategies button { color: var(--ui72-ink); font-weight: 700; }
+body.voyage-v47 #console-next .planner-strategies button[aria-pressed="true"] {
+  background: var(--ui72-navy);
+  border-color: var(--ui72-navy);
+  color: var(--ui72-white);
+  font-weight: 800;
+}
+body.voyage-v47 #console-next .planner-strategies button[aria-pressed="true"]:hover:not(:disabled) { background: var(--ui72-navy-hover); }
+body.voyage-v47 #console-next #open-route-planner {
+  background: var(--ui72-orange);
+  border-color: var(--ui72-orange);
+  color: var(--ui72-white);
+  font-size: 13px;
+  font-weight: 800;
+}
+body.voyage-v47 #console-next #open-route-planner:hover:not(:disabled) { background: var(--ui72-orange-hover); }
+body.voyage-v47 #console-next #open-route-planner:disabled,
+body.voyage-v47 #console-next .planner-strategies button:disabled,
+body.voyage-v47 .map-utility-toolbar button:disabled {
+  background: var(--ui72-locked);
+  border-color: var(--ui72-line);
+  color: var(--ui72-locked-ink);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/* Dual-color focus remains visible on both light and navy controls. Do not
+   change focus management, hidden states, or pointer/keyboard behavior. */
+body.voyage-v47 .section-nav .section-link:focus-visible,
+body.voyage-v47 #workshop-tree button:focus-visible,
+body.voyage-v47 .workshop-deck button:focus-visible,
+body.voyage-v47 .map-chart-layout > #map-tabs button:focus-visible,
+body.voyage-v47 .map-utility-toolbar button:focus-visible,
+body.voyage-v47 .console-tabs button:focus-visible,
+body.voyage-v47 #console-next .planner-strategies button:focus-visible,
+body.voyage-v47 #console-next #open-route-planner:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+  box-shadow: 0 0 0 2px #0b3d56;
+}
+
+/* buttons-v73 */
+/* v73: one control edge for every theme. Keep v72 surfaces, typography,
+   function colors and all workspace geometry. No theme-specific branches. */
+body.voyage-v47 {
+  --ui73-border: #91b7c6;
+  --ui73-outer: #0b3d56;
+  --ui73-selected: #ee9b3f;
+}
+
+/* Only the navigation/control families styled in v72. Exclude map nodes,
+   milestone buttons, status badges, text shortcuts and workshop color bars.
+   The inset also borders controls whose existing border width is zero;
+   neither shadow takes layout space. */
+body.voyage-v47 .section-nav .section-link.active,
+body.voyage-v47 .tree-ships .tree-ship-select,
+body.voyage-v47 .tree-ships .tree-ship-select[aria-current="true"],
+body.voyage-v47 .deck-ship,
+body.voyage-v47 .deck-ship.selected,
+body.voyage-v47 .deck-settings,
+body.voyage-v47 .map-chart-layout > #map-tabs button,
+body.voyage-v47 .map-chart-layout > #map-tabs button[aria-selected="true"],
+body.voyage-v47 .map-utility-toolbar button,
+body.voyage-v47 .console-tabs button,
+body.voyage-v47 .console-tabs button[aria-selected="true"],
+body.voyage-v47 #console-next .planner-strategies button,
+body.voyage-v47 #console-next .planner-strategies button[aria-pressed="true"],
+body.voyage-v47 #console-next #open-route-planner {
+  --ui73-state-edge: transparent;
+  --ui73-state-keyline: transparent;
+  border-color: var(--ui73-border);
+  box-shadow: 0 0 0 1px var(--ui73-outer),
+              inset 0 0 0 1px var(--ui73-border),
+              inset 5px 0 0 var(--ui73-state-edge),
+              inset 6px 0 0 var(--ui73-state-keyline);
+}
+
+/* Keep an orange selection marker distinct from the keyboard-focus ring.
+   The navy keyline also separates it from the pale left-hand ship surface. */
+body.voyage-v47 .section-nav .section-link.active,
+body.voyage-v47 .tree-ships .tree-ship-select[aria-current="true"],
+body.voyage-v47 .deck-ship.selected,
+body.voyage-v47 .map-chart-layout > #map-tabs button[aria-selected="true"],
+body.voyage-v47 .console-tabs button[aria-selected="true"],
+body.voyage-v47 #console-next .planner-strategies button[aria-pressed="true"] {
+  --ui73-state-edge: var(--ui73-selected);
+  --ui73-state-keyline: var(--ui73-outer);
+}
+
+/* Disabled controls retain their v72 color and cursor, without a selection
+   stripe suggesting an available action. Locked seas retain their notice. */
+body.voyage-v47 .map-chart-layout > #map-tabs button:disabled,
+body.voyage-v47 .map-utility-toolbar button:disabled,
+body.voyage-v47 #console-next .planner-strategies button:disabled,
+body.voyage-v47 #console-next #open-route-planner:disabled {
+  --ui73-state-edge: transparent;
+  --ui73-state-keyline: transparent;
+}
+
+/* Preserve v72's white inner keyboard focus and a dark outer focus ring.
+   Keep the shared boundary and selection marker visible while focused. */
+body.voyage-v47 .section-nav .section-link.active:focus-visible,
+body.voyage-v47 #workshop-tree .tree-ship-select:focus-visible,
+body.voyage-v47 .workshop-deck .deck-settings:focus-visible,
+body.voyage-v47 .map-chart-layout > #map-tabs button:focus-visible,
+body.voyage-v47 .map-utility-toolbar button:focus-visible,
+body.voyage-v47 .console-tabs button:focus-visible,
+body.voyage-v47 #console-next .planner-strategies button:focus-visible,
+body.voyage-v47 #console-next #open-route-planner:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+  box-shadow: 0 0 0 2px var(--ui73-outer),
+              inset 0 0 0 1px var(--ui73-border),
+              inset 5px 0 0 var(--ui73-state-edge),
+              inset 6px 0 0 var(--ui73-state-keyline);
+}
+
+/* route-v74 */
+/* v74: use the toolbar's free space; preserve the shared map coordinate frame. */
+.voyage-v47 .map-utility-toolbar{align-items:flex-start;gap:8px}
+.voyage-v47 .map-route-summary{flex:1 1 400px;min-width:0;align-self:center;color:var(--theme-ink);font:12px/1.5 system-ui,sans-serif}
+.voyage-v47 .map-route-summary p{margin:0}
+.voyage-v47 .map-route-heading{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 9px}
+.voyage-v47 #map-plan-route{overflow-wrap:anywhere;font-weight:700}
+.voyage-v47 #map-plan-mode{font-size:11px;color:var(--theme-muted)}
+.voyage-v47 #map-plan-metrics{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:2px}
+.voyage-v47 #map-plan-metrics span{white-space:nowrap}
+.voyage-v47 #map-plan-validation,.voyage-v47 .map-route-feedback{font:12px/1.5 system-ui,sans-serif;color:var(--theme-ink)}
+.voyage-v47 #map-plan-validation:empty,.voyage-v47 .map-route-feedback:empty{display:none}
+.voyage-v47 .map-route-feedback{margin:0;flex:none}
+.voyage-v47 .workshop-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:0 0 9px}
+.voyage-v47 .workshop-toolbar>button{flex:0 1 auto;width:auto;min-height:32px;margin:0;padding:4px 2px;font:600 11px/1.5 system-ui,sans-serif}
+.voyage-v47 .workshop-toolbar>#toggle-all-workshops{margin-left:auto}
+.node-progress-checks{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:10px}
+.node-progress-checks label{display:flex;align-items:center;gap:7px;min-height:40px;font:700 14px/1.5 system-ui,sans-serif;cursor:pointer}
+.node-progress-checks input{width:20px;height:20px;margin:0;accent-color:var(--theme-accent,#255d91)}
+.node-popover .node-operation[hidden]{display:none!important}
+.node-popover #node-required{display:block;width:100%;min-height:40px;margin:8px 0 0;padding:8px;border:1px solid var(--theme-line);border-radius:7px;background:var(--theme-surface-2);color:var(--theme-ink);font:700 12px/1.5 system-ui,sans-serif;cursor:pointer}
+.node-progress-chooser{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:15px 0}
+.node-progress-chooser select,.node-progress-chooser button{min-height:40px;padding:7px 10px;border:1px solid var(--theme-line);border-radius:7px;background:var(--theme-surface-2);color:var(--theme-ink)}
+.node-progress-checks input:focus-visible,.node-popover #node-required:focus-visible{outline:3px solid #43a6d5;outline-offset:3px}
+/* Long-press must not select the marker text or open the platform callout. */
+.voyage-v47 #map-hotspots .map-node{touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+@media(max-width:760px){.voyage-v47 .map-route-summary{flex-basis:100%}.voyage-v47 .workshop-toolbar>button{min-height:40px}.node-progress-checks label{min-height:44px}}
+
+/* voyage-bar-v77 */
+/* v77: a shared chart/header grid. The white strip and tools share a 36px row.
+   Image, route SVG and hotspot coordinates retain the original map frame. */
+.voyage-v47 .map-chart-layout>.map-summary-column{grid-column:1;grid-row:2;min-width:0;align-self:start;display:flex;flex-direction:column;gap:6px}
+.voyage-v47 .map-chart-layout>.map-utility-toolbar{grid-column:1;grid-row:4;display:flex;align-items:start;justify-content:flex-end;flex-wrap:nowrap;gap:8px;min-width:0;margin:0}
+.voyage-v47 .map-chart-layout>.map-utility-toolbar button{box-sizing:border-box;flex:0 0 auto;height:36px;min-height:36px;margin:0;padding:0 9px;white-space:nowrap;font:700 11px/1.3 system-ui,sans-serif}
+.voyage-v47 .map-chart-layout>.map-canvas{grid-row:3}
+.voyage-v47 .map-chart-layout>.map-side-info{grid-row:5}
+.voyage-v47 .map-summary-column>.map-route-summary{box-sizing:border-box;flex:none;align-self:flex-start;display:grid;grid-template-columns:minmax(116px,1.5fr) minmax(312px,4fr) 70px;align-items:center;gap:8px;width:100%;max-width:100%;height:36px;min-height:36px;min-width:0;margin:0;padding:2px 6px;border:1px solid #d4dfe7;border-radius:6px;background:#fff;color:#20394e;font:11px/14px system-ui,sans-serif;box-shadow:0 1px 3px #17344b0a}
+.voyage-v47 .map-route-summary .map-route-heading{display:flex;min-width:0;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:0}
+.voyage-v47 .map-route-summary .map-route-heading>div{white-space:nowrap;line-height:14px}
+.voyage-v47 .map-route-summary #map-plan-ship,.voyage-v47 .map-route-summary #map-plan-sea{font:600 11px/14px system-ui,sans-serif;color:#526676}
+.voyage-v47 .map-route-summary #map-plan-route{font:700 11px/14px system-ui,sans-serif;color:#20394e;white-space:nowrap;overflow-wrap:normal}
+.voyage-v47 .map-route-summary #map-plan-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));min-width:0;align-items:center;gap:4px;margin:0}
+.voyage-v47 .map-route-summary #map-plan-metrics>span{display:flex;flex-direction:column;gap:0;min-width:0;white-space:nowrap}
+.voyage-v47 .map-route-summary #map-plan-metrics small{font:11px/14px system-ui,sans-serif;color:#526676}
+.voyage-v47 .map-route-summary #map-plan-metrics b{font:600 11px/14px system-ui,sans-serif;color:#20394e}
+.voyage-v47 .map-route-summary .map-voyage-action{display:flex;align-items:center;justify-content:flex-end;min-width:0;height:30px}
+.voyage-v47 .map-route-summary #map-voyage-primary,.voyage-v47 .map-route-summary #map-voyage-status{box-sizing:border-box;width:70px;height:30px;min-height:30px;margin:0;padding:0 6px;border:1px solid #235983;border-radius:4px;background:#235983;color:#fff;box-shadow:none;font:700 12px/14px system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+.voyage-v47 .map-route-summary #map-voyage-primary:hover:not(:disabled){background:#194468}
+.voyage-v47 .map-route-summary #map-voyage-primary:disabled{opacity:1;border-color:#d4dfe7;background:#edf1f4;color:#687986;cursor:not-allowed}
+.voyage-v47 .map-route-summary #map-voyage-status{border-color:transparent;background:transparent;color:#235983;cursor:help}
+.voyage-v47 .map-route-summary #map-voyage-primary:focus-visible,.voyage-v47 .map-route-summary #map-voyage-status:focus-visible{outline:2px solid #1297c2;outline-offset:1px}
+.voyage-v47 .map-route-summary[data-state="due"] #map-voyage-primary{border-color:#23694f;background:#23694f}
+.voyage-v47 .map-route-summary[data-state="due"] #map-voyage-primary:hover{background:#18533d}
+.voyage-v47 .map-route-summary [hidden],.voyage-v47 .map-voyage-tooltip[hidden]{display:none!important}
+.voyage-v47 .map-summary-column #map-plan-validation{margin:0;color:#ad4034;font:12px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+.voyage-v47 .map-summary-column #map-plan-validation:empty,.voyage-v47 .map-summary-column .map-route-feedback:empty{display:none}
+.voyage-v47 .map-voyage-tooltip{position:fixed;z-index:1100;box-sizing:border-box;max-width:calc(100vw - 16px);padding:7px 10px;border:1px solid #91b7c6;border-radius:6px;background:#fff;color:#20394e;box-shadow:0 4px 18px #102b4933;font:12px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+/* Only narrow/zoomed maps expand; all values remain visible, without clipping.
+   The measured width also catches a short desktop's height-fitted chart. */
+.voyage-v47 .map-summary-column>.map-route-summary:not([data-compact="false"]){display:flex;flex-wrap:wrap;height:auto;min-height:36px;gap:6px 8px;padding:6px 8px}
+.voyage-v47 .map-route-summary:not([data-compact="false"]) .map-route-heading{flex:1 1 116px;min-width:0}
+.voyage-v47 .map-route-summary:not([data-compact="false"]) .map-route-heading>div,.voyage-v47 .map-route-summary:not([data-compact="false"]) #map-plan-route{white-space:normal;overflow-wrap:anywhere}
+.voyage-v47 .map-route-summary:not([data-compact="false"]) #map-plan-metrics{order:3;flex:1 1 100%;gap:6px;align-items:start}
+.voyage-v47 .map-route-summary:not([data-compact="false"]) #map-plan-metrics>span{white-space:normal;overflow-wrap:anywhere}
+.voyage-v47 .map-route-summary:not([data-compact="false"]) .map-voyage-action{flex:0 0 70px;margin-left:auto}
+@media(min-width:1151px){
+ @supports(container-type:size){
+  @container sea-chart (min-width:580px){
+   .voyage-v47 .map-chart-layout{grid-template-rows:auto auto minmax(0,1fr)}
+   .voyage-v47 .map-chart-layout>.map-summary-column{grid-column:1;grid-row:2}
+   .voyage-v47 .map-chart-layout>.map-utility-toolbar{grid-column:2;grid-row:2}
+   .voyage-v47 .map-chart-layout>.map-canvas{grid-column:1;grid-row:3}
+   .voyage-v47 .map-chart-layout>.map-side-info{grid-column:2;grid-row:3}
+  }
+  @container sea-chart (min-width:800px){
+   .voyage-v47 .map-chart-layout{grid-template-rows:auto minmax(0,1fr)}
+   .voyage-v47 .map-chart-layout>#map-tabs{grid-column:1;grid-row:1 / 3}
+   .voyage-v47 .map-chart-layout>.map-summary-column{grid-column:2;grid-row:1}
+   .voyage-v47 .map-chart-layout>.map-utility-toolbar{grid-column:3;grid-row:1}
+   .voyage-v47 .map-chart-layout>.map-canvas{grid-column:2;grid-row:2}
+   .voyage-v47 .map-chart-layout>.map-side-info{grid-column:3;grid-row:2}
+  }
+ }
+}
+
+/* voyage-bar-v78 */
+/* v78: three equal metrics use the former income column's space.
+   Preserve v77's 36px header and readable wrapping on narrow/zoomed maps. */
+.voyage-v47 .map-summary-column>.map-route-summary{grid-template-columns:minmax(116px,1.5fr) minmax(240px,3fr) 70px}
+.voyage-v47 .map-route-summary #map-plan-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:1151px){
+ @supports(container-type:size){
+  @container sea-chart (min-width:800px){
+   /* Share the image row. The measured offset includes the frame border. */
+   .voyage-v47 .map-chart-layout>#map-tabs{grid-row:2;margin-top:var(--sea-selector-top,1px)}
+  }
+ }
+}
+
+/* voyage-menu-v79 */
+/* v79: on-demand voyage actions; keep the sea image layout unchanged. */
+.voyage-v47 .console-heading{margin:0 0 8px;padding:8px 12px;border-bottom:1px solid var(--line);font:700 14px/1.4 system-ui,sans-serif}
+.voyage-v47 .map-summary-column>.map-route-summary{grid-template-columns:minmax(116px,1.5fr) minmax(240px,3fr) 88px}
+.voyage-v47 .map-route-summary .map-voyage-action{gap:3px}
+.voyage-v47 .map-route-summary:not([data-compact="false"]) .map-voyage-action{flex-basis:88px}
+.voyage-v47 .map-route-summary #map-voyage-primary{width:56px;flex:0 0 56px}
+.voyage-v47 .map-route-summary #map-voyage-status{width:88px;cursor:pointer}
+.voyage-v47 .map-route-summary #map-voyage-status:hover,.voyage-v47 .map-route-summary #map-voyage-status[aria-expanded="true"]{background:#eaf2f8}
+.voyage-v47 .map-route-summary #map-voyage-more{box-sizing:border-box;width:29px;min-width:29px;height:30px;min-height:30px;margin:0;padding:0;border:1px solid #9aafbf;border-radius:4px;background:#f4f8fb;color:#235983;box-shadow:none;font:700 16px/1 system-ui,sans-serif;cursor:pointer}
+.voyage-v47 .map-route-summary #map-voyage-more:hover,.voyage-v47 .map-route-summary #map-voyage-more[aria-expanded="true"]{background:#e1edf5}
+.voyage-v47 .map-route-summary #map-plan-route{display:block;max-width:100%;height:auto;min-height:0;min-width:0;margin:0;padding:0;border:0;border-radius:2px;background:transparent;box-shadow:none;text-align:left;cursor:pointer}
+.voyage-v47 .map-route-summary #map-plan-route:hover{text-decoration:underline;text-underline-offset:2px}
+.voyage-v47 .map-route-summary #map-plan-route:focus-visible,.voyage-v47 .map-route-summary #map-voyage-more:focus-visible{outline:2px solid #1297c2;outline-offset:1px}
+.voyage-v47 .voyage-action-menu{position:fixed;z-index:1120;display:grid;gap:3px;box-sizing:border-box;min-width:160px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;padding:5px;border:1px solid #91b7c6;border-radius:7px;background:#fff;color:#20394e;box-shadow:0 4px 18px #102b4933}
+.voyage-v47 .voyage-action-menu[hidden]{display:none!important}
+.voyage-v47 .voyage-action-menu button{width:100%;min-height:36px;margin:0;padding:7px 11px;border:0;border-radius:4px;background:transparent;color:#20394e;box-shadow:none;text-align:left;font:600 13px/1.5 system-ui,sans-serif;cursor:pointer}
+.voyage-v47 .voyage-action-menu button:hover:not(:disabled),.voyage-v47 .voyage-action-menu button:focus-visible{outline:2px solid #1297c2;outline-offset:-2px;background:#eaf2f8}
+.voyage-v47 .voyage-action-menu button:disabled{color:#7d8a94;cursor:not-allowed}
+.voyage-v47 .voyage-action-dialog{box-sizing:border-box;width:min(540px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:18px;overflow:auto}
+.voyage-v47 .voyage-action-dialog .dialog-heading{align-items:flex-start;gap:12px}
+.voyage-v47 .voyage-action-dialog .dialog-heading h2{margin:0;font-size:18px;line-height:1.5;overflow-wrap:anywhere}
+.voyage-v47 .voyage-action-dialog .sailing-panel{margin:12px 0 0;padding:0;border:0;background:transparent}
+.voyage-v47 .voyage-action-dialog .sailing-panel p{line-height:1.6}
+.voyage-v47 .voyage-action-dialog .sailing-actions{display:flex;flex-wrap:wrap;gap:8px}
+.voyage-v47 .voyage-action-dialog .sailing-actions button{flex:1 1 160px}
+.voyage-v47 .sailing-time-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.voyage-v47 .sailing-time-fields label,.voyage-v47 .sailing-clock{display:grid;gap:5px}
+.voyage-v47 .sailing-clock{margin:16px 0 8px}
+.voyage-v47 .sailing-time-fields input,.voyage-v47 .sailing-clock input{box-sizing:border-box;max-width:100%;min-width:0;width:100%}
+.voyage-v47 .voyage-detail-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.voyage-v47 .voyage-detail-metrics span{display:grid;gap:3px}
+.voyage-v47 .sailing-feedback:empty{display:none}
+@media(pointer:coarse){.voyage-v47 .voyage-action-menu button{min-height:44px}}
+
+/* recommendation-v80 */
+/* v80: restore the v78 recommendation panel around the v79 controls.
+   #console-next is a presentation wrapper only: no old tabs or voyage editor.
+   Keep the existing theme tokens so the night theme retains its dark panel. */
+.voyage-v47 .chart-console > #console-next.console-pane {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.voyage-v47 #console-next > #route-planner-dialog.inline-planner {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--theme-line);
+  border-radius: 7px;
+  background: var(--theme-surface);
+  box-shadow: none;
+}
+
+@media (max-width: 760px) {
+  .voyage-v47 #console-next > #route-planner-dialog.inline-planner {
+    padding: 12px;
+  }
+}
+
+/* map-nodes-v80 */
+/* v80: rank requirements sit below the disc, like the reference map.
+   Planned stops use orange fill; only the inspected node gets a cyan ring. */
+.voyage-v47 #map-hotspots .map-node.rank-required {
+  border-style: solid;
+}
+.voyage-v47 #map-hotspots .node-rank-badge {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: calc(100% - 3px);
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  box-sizing: border-box;
+  padding: 1px 5px;
+  border: 1.5px solid #b7cad6;
+  border-radius: 8px;
+  background: #233341;
+  color: #fff;
+  box-shadow: 0 1px 3px #0008;
+  font: 700 clamp(9px, .95vw, 12px)/1.1 system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.voyage-v47 #map-hotspots .node-rank-badge svg {
+  display: block;
+  width: .75em;
+  height: .9em;
+  flex: none;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+.voyage-v47 #map-hotspots .node-rank-badge svg rect { fill: currentColor; stroke: none; }
+.voyage-v47 #map-hotspots .node-rank-badge .rank-keyhole { stroke: #233341; }
+/* Specificity also overrides the older important milestone/state fills. */
+.voyage-v47 #map-hotspots .map-node.current-voyage-node {
+  background: #e99a35 !important;
+  color: #25180b !important;
+  border-color: #ffe1b0;
+}
+.voyage-v47 #map-hotspots .current-voyage-node .node-milestone-short { color: #25180b; }
+.voyage-v47 #map-hotspots .map-node.selected {
+  outline: 3px solid #65e5f4;
+  outline-offset: 4px;
+}
+.voyage-v47 #map-hotspots .map-node:focus-visible {
+  outline: 3px solid #65e5f4;
+  outline-offset: 4px;
+}
+
+/* map-feedback-v80 */
+/* v80: feedback overlays never take space from the chart or voyage header. */
+.voyage-v47 .map-frame > #map-feedback {
+  position:absolute;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);
+  box-sizing:border-box;width:max-content;max-width:calc(100% - 28px);
+  height:auto!important;min-height:0;max-height:calc(100% - 28px);overflow:hidden;
+  margin:0!important;padding:12px 16px;border:1px solid #87a5bb;border-radius:9px;
+  background:rgba(20,39,55,.96);color:#f5f8fb;box-shadow:0 5px 24px #07172666;
+  font:600 13px/1.6 system-ui,sans-serif!important;text-align:center;overflow-wrap:anywhere;
+  pointer-events:none;
+}
+.voyage-v47 .map-frame > #map-feedback[hidden],
+.voyage-v47 .map-frame > #map-feedback:empty,
+.voyage-v47 #map-plan-validation[hidden]{display:none!important}
+.voyage-v47 .map-chart-layout > .map-utility-toolbar{gap:6px}
+.voyage-v47 .map-chart-layout > .map-utility-toolbar #map-issues {
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px;
+  width:28px;min-width:28px;padding:0;border:0;background:transparent;color:var(--theme-muted);box-shadow:none;
+}
+.voyage-v47 #map-issues svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;pointer-events:none}
+.voyage-v47 .map-chart-layout > .map-utility-toolbar #map-issues[data-has-issues="true"]{color:#b6601d}
+.voyage-v47 .map-chart-layout > .map-utility-toolbar #map-issues:hover,
+.voyage-v47 .map-chart-layout > .map-utility-toolbar #map-issues[aria-expanded="true"]{background:var(--theme-surface-2)}
+.voyage-v47 .map-chart-layout > .map-utility-toolbar #map-issues:focus-visible{outline:2px solid #1297c2;outline-offset:1px}
+.voyage-v47 #map-plan-validation {
+  position:fixed;z-index:1110;box-sizing:border-box;width:max-content;max-width:min(350px,calc(100vw - 16px));
+  max-height:calc(100dvh - 16px);overflow:auto;margin:0;padding:11px 14px;border:1px solid #91aabf;border-radius:8px;
+  background:#182c40;color:#f1f6fb;box-shadow:0 4px 18px #102b4944;
+  font:12px/1.6 system-ui,sans-serif;overflow-wrap:anywhere;
+}
+.voyage-v47 #map-plan-validation strong{display:block;margin:0 0 5px;color:#fff;font-size:13px}
+.voyage-v47 #map-plan-validation ul{margin:0;padding-left:18px}
+.voyage-v47 #map-plan-validation li+li{margin-top:4px}
+.voyage-v47 #map-plan-validation .no-issues{padding:0;list-style:none}
+@media(pointer:coarse){.voyage-v47 .map-chart-layout > .map-utility-toolbar #map-issues{height:44px;min-height:44px}}
+
+/* voyage-v81 */
+/* v82: restore the 36px voyage strip, retaining v81 action and menu styling.
+   Retain the existing shared image/header grid and map coordinate frame. */
+.voyage-v47 .map-summary-column>.map-route-summary{
+ grid-template-columns:minmax(116px,1.5fr) minmax(240px,3fr) 134px;
+ height:36px;min-height:36px;gap:8px;padding:2px 6px;
+ border:1px solid #c4d3e2;border-radius:10px;background:#fff;color:#142f4b;
+ box-shadow:0 1px 3px #17344b0a;
+}
+.voyage-v47 .map-route-summary .map-route-heading{gap:0}
+.voyage-v47 .map-route-summary .map-route-heading>div{line-height:14px}
+.voyage-v47 .map-route-summary #map-plan-ship,
+.voyage-v47 .map-route-summary #map-plan-sea{font:700 11px/14px system-ui,sans-serif;color:#142f4b}
+.voyage-v47 .map-route-summary #map-plan-route{font:700 11px/14px system-ui,sans-serif;color:#142f4b}
+.voyage-v47 .map-route-summary[data-state="due"] #map-plan-route{color:#17804d}
+.voyage-v47 .map-route-summary #map-plan-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;align-items:center;order:0}
+.voyage-v47 .map-route-summary #map-plan-metrics>span{gap:0;padding:0 6px;border-left:1px solid #c8d5e3}
+.voyage-v47 .map-route-summary #map-plan-metrics small{font:500 11px/14px system-ui,sans-serif;color:#142f4b}
+.voyage-v47 .map-route-summary #map-plan-metrics b{font:600 11px/14px system-ui,sans-serif;color:#142f4b}
+.voyage-v47 .map-route-summary .map-voyage-action{height:30px;flex-direction:row;align-items:center;gap:8px;margin-left:0}
+.voyage-v47 .map-route-summary #map-voyage-primary{
+ width:90px;flex:0 0 90px;height:30px;min-height:30px;padding:0 8px;
+ border:1px solid #08638d;border-radius:8px;background:#086c99;
+ color:#fff;font:700 12px/14px system-ui,sans-serif;
+}
+.voyage-v47 .map-route-summary #map-voyage-primary:hover:not(:disabled){background:#07567c}
+.voyage-v47 .map-route-summary #map-voyage-primary:disabled{border-color:#d4dfe7;background:#edf1f4;color:#687986}
+.voyage-v47 .map-route-summary[data-state="due"] #map-voyage-primary{border-color:#117b50;background:#138154}
+.voyage-v47 .map-route-summary[data-state="due"] #map-voyage-primary:hover{background:#0f6743}
+.voyage-v47 .map-route-summary #map-voyage-status{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ width:90px;flex:0 0 90px;height:30px;min-height:30px;padding:0 5px;
+ border:0;border-radius:8px;background:#e1f2ff;color:#0879d2;
+ font:700 12px/14px system-ui,sans-serif;cursor:help;
+}
+.voyage-v47 .map-route-summary #map-voyage-status::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:#0987ec;box-shadow:0 0 0 1px #fff}
+.voyage-v47 .map-route-summary #map-voyage-status:hover{background:#e1f2ff}
+.voyage-v47 .map-route-summary #map-voyage-more{
+ width:36px;min-width:36px;flex:0 0 36px;height:30px;min-height:30px;padding:0;
+ border:1px solid #9bb9d5;border-radius:8px;background:#deedf9;color:#142f4b;
+ font:700 22px/1 system-ui,sans-serif;
+}
+.voyage-v47 .map-route-summary #map-voyage-more:hover,
+.voyage-v47 .map-route-summary #map-voyage-more[aria-expanded="true"]{background:#cce5f7}
+.voyage-v47 .map-route-summary #map-voyage-status:focus-visible{outline:2px solid #1297c2;outline-offset:2px}
+.voyage-v47 .map-summary-column>.map-route-summary:not([data-compact="false"]){height:auto;min-height:36px;gap:6px 8px;padding:6px 8px}
+.voyage-v47 .map-route-summary:not([data-compact="false"]) .map-route-heading{flex:1 1 116px}
+.voyage-v47 .map-route-summary:not([data-compact="false"]) .map-voyage-action{flex:0 0 134px;margin-left:auto}
+.voyage-v47 .map-route-summary:not([data-compact="false"]) #map-plan-metrics{order:3;flex:1 1 100%;gap:0}
+.voyage-v47 .map-route-summary:not([data-compact="false"]) #map-plan-metrics>span:first-child{padding-left:0;border-left:0}
+.voyage-v47 .voyage-action-menu{
+ width:266px;min-width:0;padding:6px;border:1px solid #91a9be;border-radius:12px;
+ background:#fcfeff;color:#142f4b;box-shadow:0 5px 20px #102b4933;
+}
+.voyage-v47 .voyage-action-menu button{
+ display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 12px;
+ border:0;border-radius:8px;color:#142f4b;font:700 14px/22px system-ui,sans-serif;
+}
+.voyage-v47 .voyage-action-menu button+button{border-top:1px solid #cbd9e5;border-top-left-radius:0;border-top-right-radius:0}
+.voyage-v47 .voyage-action-menu button:hover:not(:disabled),
+.voyage-v47 .voyage-action-menu button:focus-visible{outline:2px solid transparent;outline-offset:-2px;background:#e1f2ff}
+.voyage-v47 .voyage-menu-icon{display:block;flex:0 0 24px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.voyage-v47 [data-voyage-menu="collect"] .voyage-menu-icon{color:#d27b08}
+.voyage-v47 [data-voyage-menu="cancel"] .voyage-menu-icon{color:#b62e37}
+
+/* recommendation-v83 */
+/* v84: waypoint labels and floating shared settings; keep the v83 panel layout. */
+body.voyage-v47 #console-next #planner-ship-summary[hidden],
+body.voyage-v47 #console-next [hidden] { display:none; }
+body.voyage-v47 #console-next .planner-purpose { margin-top:0; }
+body.voyage-v47 #console-next #next-step { display:flex;align-items:center;gap:8px;position:relative;margin:12px 0;padding:0; }
+body.voyage-v47 #console-next #next-step-title { flex:1;min-width:0;font-size:14px;line-height:1.6; }
+body.voyage-v47 #console-next .recommendation-info { flex:none;align-self:flex-start;padding-top:2px; }
+body.voyage-v47 #console-next #recommendation-info-toggle { display:grid;place-items:center;width:24px;min-width:24px;height:24px;min-height:24px;padding:0;border:1px solid var(--theme-line);border-radius:50%;background:var(--theme-surface-2);color:var(--theme-ink);font:700 14px/1 Georgia,serif; }
+body.voyage-v47 #console-next #recommendation-info-panel { position:absolute;right:0;top:100%;z-index:25;box-sizing:border-box;width:100%;max-height: min(420px,65vh);overflow:auto;padding:12px;border:1px solid var(--theme-line);border-radius:7px;background:var(--theme-surface);box-shadow:0 8px 25px #0003;color:var(--theme-ink);font-size:12px;line-height:1.7; }
+body.voyage-v47 #console-next #recommendation-info-panel p { font-size:12px;line-height:1.7;margin:0 0 8px; }
+body.voyage-v47 #console-next #recommendation-info-panel p:last-child { margin-bottom:0; }
+body.voyage-v47 #console-next #planner-strategies { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);gap:5px;width:100%;padding:0;border:0;background:none; }
+body.voyage-v47 #console-next #planner-strategies button { min-width:0;padding:7px 4px;min-height:40px;white-space:nowrap;font-size:12px; }
+body.voyage-v47 #console-next .planner-efficiency-control { display:flex;min-width:0;gap:0; }
+body.voyage-v47 #console-next .planner-efficiency-control [data-planner-strategy] { flex:1;border-radius:6px 0 0 6px; }
+body.voyage-v47 #console-next #planner-settings-toggle { flex:0 0 27px;width:27px;padding:5px;border-left:0;border-radius:0 6px 6px 0;background:var(--theme-surface-2);color:var(--theme-ink); }
+body.voyage-v47 #console-next #planner-settings-toggle svg { width:16px;height:16px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round; }
+body.voyage-v47 #console-next #planner-settings-toggle[aria-expanded="true"] { background:var(--theme-glow);border-color:var(--theme-accent); }
+body.voyage-v47 #planner-settings { position:fixed;inset:auto;z-index:1000;box-sizing:border-box;width:min(360px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto;overscroll-behavior:contain;padding:14px;margin:0;border:1px solid var(--theme-line);border-radius:8px;background:var(--theme-surface);color:var(--theme-ink);box-shadow:0 10px 30px #0004; }
+body.voyage-v47 #planner-settings[hidden] { display:none; }
+body.voyage-v47 #planner-settings::backdrop { background:transparent;pointer-events:none; }
+body.voyage-v47 #planner-settings .planner-settings-heading { display:flex;align-items:center;gap:8px;margin-bottom:10px; }
+body.voyage-v47 #planner-settings .planner-settings-heading h3 { flex:1;min-width:0;margin:0; }
+body.voyage-v47 #planner-settings button { border:1px solid var(--theme-line);border-radius:6px;padding:8px 10px;background:var(--theme-surface-2);color:var(--theme-ink);font:600 12px/1.45 system-ui;cursor:pointer; }
+body.voyage-v47 #planner-settings #planner-settings-close { flex:none;display:grid;place-items:center;min-width:36px;min-height:36px;padding:4px;border:1px solid var(--theme-line);border-radius:6px;background:var(--theme-surface-2);color:var(--theme-ink);font-size:22px;line-height:1; }
+body.voyage-v47 #planner-settings select,body.voyage-v47 #planner-settings #compare-routes { width:100%;min-height:42px;box-sizing:border-box; }
+body.voyage-v47 #planner-settings select { font-size:14px; }
+body.voyage-v47 #planner-settings :is(button,select):focus-visible { outline:3px solid var(--theme-accent);outline-offset:2px; }
+body.voyage-v47 #planner-settings h3 { margin:0 0 10px;font-size:13px;color:var(--theme-ink); }
+body.voyage-v47 #planner-settings .planner-controls { display:block;margin:10px 0; }
+body.voyage-v47 #console-next #planner-results { margin-top:12px;gap:10px; }
+body.voyage-v47 #console-next .candidate-choices { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px; }
+body.voyage-v47 #console-next .candidate-choices button { min-width:0;min-height:40px;padding:6px;font-size:12px;line-height:1.5;white-space:normal;overflow-wrap:anywhere;background:var(--theme-surface-2);color:var(--theme-ink);border:1px solid var(--theme-line); }
+body.voyage-v47 #console-next .candidate-choices button[aria-pressed="true"] { background:var(--theme-glow);border-color:var(--theme-accent);font-weight:800;box-shadow:inset 0 -2px var(--theme-accent); }
+body.voyage-v47 #console-next .planner-result { padding:0;border:0;border-radius:0;background:none; }
+body.voyage-v47 #console-next .planner-result-heading { align-items:baseline;font-size:11px; }
+body.voyage-v47 #console-next .planner-result-heading b { white-space:nowrap; }
+body.voyage-v47 #console-next .candidate-route { font-size:23px;line-height:1.5;overflow-wrap:anywhere;margin:8px 0; }
+body.voyage-v47 #console-next .route-facts { grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:10px 0; }
+body.voyage-v47 #console-next .route-facts span:last-child { grid-column:auto; }
+body.voyage-v47 #console-next .route-facts span { font-size:11px; }
+body.voyage-v47 #console-next .route-facts b { font-size:13px; }
+body.voyage-v47 #console-next .candidate-benefits { margin:0 0 12px;padding:10px 0;border-top:1px solid var(--theme-line);font-size:12px;line-height:1.7; }
+body.voyage-v47 #console-next .candidate-benefits>div { display:grid;grid-template-columns:5em minmax(0,1fr);gap:8px;margin-bottom:6px; }
+body.voyage-v47 #console-next .candidate-benefits>div:last-child { margin-bottom:0; }
+body.voyage-v47 #console-next .candidate-benefits dt { color:var(--theme-muted); }
+body.voyage-v47 #console-next .candidate-benefits dd { margin:0;color:var(--theme-ink);overflow-wrap:anywhere;font-weight:650; }
+body.voyage-v47 #console-next .candidate-ship-choice { margin:0 0 12px;font-size:12px; }
+body.voyage-v47 #console-next .candidate-actions button { min-height:42px;font-size:13px; }
+@media(max-width:380px) {
+ body.voyage-v47 #console-next #planner-strategies { gap:3px;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr); }
+ body.voyage-v47 #console-next #planner-strategies button { font-size:11px;padding-inline:2px; }
+}
+/* Older cards promoted actions with flex order. v83 follows the approved DOM sequence. */
+body.voyage-v47 #console-next .planner-result > * { order:0; }
+body.voyage-v47 #console-next .planner-result > .route-facts { margin-top:0;padding:10px 0; }
+
+@media(max-width:760px) {
+ body.voyage-v47 #planner-settings select { font-size:16px; }
+ body.voyage-v47 #planner-settings #planner-settings-close { min-width:44px;min-height:44px; }
+ body.voyage-v47 #planner-settings select,body.voyage-v47 #planner-settings #compare-routes { min-height:44px; }
+ body.voyage-v47 #console-next .candidate-choices button { min-height:44px; }
+}
+
+/* blueprint-v85 */
+/* v85 blueprint layout. Keep the image, SVG and hotspots in one proportional
+   frame; no game calculations, map coordinates or saved state are changed. */
+body.voyage-v47 .shell{width:calc(100% - 24px);max-width:2400px}
+body.voyage-v47 .fleet-layout{gap:12px;padding-block:10px}
+body.voyage-v47 .fleet-sidebar{display:flex;flex-direction:column;gap:0;border-radius:13px;padding:14px 10px;background:var(--theme-surface);border:1px solid var(--theme-line)}
+body.voyage-v47 .tree-heading{padding:0 4px;margin-bottom:8px}
+body.voyage-v47 .tree-heading h2{font-size:21px;line-height:1.4}
+body.voyage-v47 .tree-heading #add-workshop{width:34px;height:34px;border-radius:7px}
+body.voyage-v47 .workshop-toolbar{margin:0 0 5px}
+body.voyage-v47 #workshop-tree{min-height:0;min-width:0}
+body.voyage-v47 .workshop-actions{margin-top:auto;flex:none}
+body.voyage-v47 #chart-room{column-gap:12px;row-gap:8px}
+body.voyage-v47 .workshop-deck{padding:9px 7px;border:1px solid var(--theme-line);border-radius:11px;background:var(--theme-surface-2)}
+body.voyage-v47 .map-viewport{padding:8px;border:1px solid var(--theme-line);border-radius:12px;background:var(--theme-surface);gap:0}
+body.voyage-v47 .map-chart-layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto;gap:10px;min-width:0;min-height:0}
+body.voyage-v47 .map-chart-layout>#map-tabs{grid-column:1 / -1;grid-row:1;display:flex;flex-direction:row;flex-wrap:nowrap;gap:0;padding:0;margin:0;min-width:0;overflow-x:auto;border-bottom:1px solid var(--theme-line);border-radius:7px;background:var(--theme-surface-2)}
+body.voyage-v47 .map-chart-layout>#map-tabs button{position:relative;flex:1 0 auto;width:auto;min-height:39px;margin:0;padding:7px 8px;border:0;border-radius:0;background:transparent;color:var(--theme-ink);box-shadow:none;white-space:nowrap;font-size:14px;line-height:1.5}
+body.voyage-v47 .map-chart-layout>#map-tabs button.locked:not([aria-selected="true"]){background:transparent;color:var(--theme-muted);opacity:.65;box-shadow:none}
+body.voyage-v47 .map-chart-layout>#map-tabs button:hover:not(:disabled){background:var(--theme-glow);color:var(--theme-accent)}
+body.voyage-v47 .map-chart-layout>#map-tabs button[aria-selected="true"]{background:transparent;color:var(--theme-accent);border:0;box-shadow:inset 0 -4px var(--theme-accent);font-weight:800}
+body.voyage-v47 .map-chart-layout>#map-tabs button:focus-visible{outline:2px solid var(--theme-accent);outline-offset:-3px}
+body.voyage-v47 .map-chart-layout>.map-summary-column{grid-column:1 / -1;grid-row:2;min-width:0;align-self:start}
+body.voyage-v47 .map-chart-layout>.map-canvas{grid-column:1;grid-row:3;min-width:0;min-height:0;display:grid;justify-items:center;align-items:start;container-type:normal}
+body.voyage-v47 .map-canvas>.map-frame{width:100%;max-width:100%;height:auto;max-height:none;margin:0;overflow:visible}
+body.voyage-v47 .map-chart-layout>.map-side-info{grid-column:1;grid-row:4;display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0;padding:5px 2px;overflow:visible}
+body.voyage-v47 .map-side-info>.chart-progress{display:block;margin:0;padding:0;border:0}
+body.voyage-v47 .map-side-info>.chart-progress>.map-opened-label,
+body.voyage-v47 .map-side-info>.chart-progress>.map-explored-label{display:block;margin:0;padding:0;background:none;color:var(--theme-ink);font-size:16px;line-height:1.5}
+body.voyage-v47 .map-side-info .chart-progress #map-count,
+body.voyage-v47 .map-side-info .chart-progress #map-explored-count{color:var(--theme-ink);font-weight:750}
+body.voyage-v47 .map-side-info>.chart-progress>.progress-track{width:100%;height:12px;min-height:12px;margin:6px 0 13px;flex:none;background:var(--theme-line)}
+body.voyage-v47 .map-side-info #map-progress{background:linear-gradient(90deg,#0397aa,#29bb9b)}
+body.voyage-v47 .map-side-info #map-explored-progress{background:linear-gradient(90deg,#009da5,#9bdfd7)}
+body.voyage-v47 .map-side-info>.chart-progress>.progress-track:last-child{margin-bottom:0}
+body.voyage-v47 .map-side-info>.map-layer-index{display:flex;flex-direction:column;gap:15px;margin:0;min-width:0}
+body.voyage-v47 .map-side-info .map-milestone-index{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+body.voyage-v47 .map-side-info .map-milestone-index button{min-height:34px;padding:5px 6px;border-radius:6px;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+body.voyage-v47 .map-side-info .map-route-index{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+body.voyage-v47 .map-side-info .map-route-index li{display:flex;align-items:center;gap:7px;min-width:0;min-height:33px;padding:5px 8px;border:1px solid var(--theme-line);border-radius:6px;background:var(--theme-surface-2);color:var(--theme-ink);font-size:13px;line-height:1.5}
+body.voyage-v47 .map-side-info .map-route-index li::before{content:"";display:block;width:11px;height:11px;flex:0 0 11px;border-radius:50%;background:var(--route-color);box-shadow:0 0 0 1px var(--theme-line)}
+body.voyage-v47 .map-side-info .map-route-index strong{flex:none;margin:0}
+body.voyage-v47 .map-side-info .map-route-index span{min-width:0;overflow-wrap:anywhere}
+body.voyage-v47 .map-side-info>.map-utility-toolbar{display:flex;align-items:stretch;justify-content:flex-start;flex-wrap:wrap;gap:6px;margin:auto 0 0;padding-top:12px;min-width:0}
+body.voyage-v47 .map-side-info>.map-utility-toolbar button{height:38px;min-height:38px;min-width:0;flex:1 1 auto;margin:0;padding:6px 8px;border:1px solid var(--theme-line);border-radius:7px;background:var(--theme-surface-2);color:var(--theme-ink);box-shadow:none;white-space:nowrap;font-size:12px;line-height:1.4}
+body.voyage-v47 .map-side-info>.map-utility-toolbar #map-issues{flex:0 0 28px;width:28px;padding:4px}
+body.voyage-v47 .map-side-info>.map-utility-toolbar button:hover{background:var(--theme-glow);color:var(--theme-accent)}
+body.voyage-v47 .map-side-info>.map-utility-toolbar button:focus-visible{outline:2px solid var(--theme-accent);outline-offset:-3px}
+body.voyage-v47 #map-help-dialog .map-context-details{margin-bottom:12px;line-height:1.6}
+body.voyage-v47 #map-help-dialog .map-context-details>small{display:inline-block;margin-left:8px}
+body.voyage-v47 #map-help-dialog .map-context-details p{margin:5px 0;color:var(--theme-muted);font-size:13px}
+body.voyage-v47 #map-help-dialog .map-key{margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px;font-size:12px}
+body.voyage-v47 #map-help-dialog .map-milestone-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px}
+/* Single-line desktop voyage strip. Full details are retained on its route
+   button; that cell can scroll horizontally instead of breaking the row. */
+body.voyage-v47 .map-summary-column>.map-route-summary,
+body.voyage-v47 .map-summary-column>.map-route-summary:not([data-compact="false"]){display:grid;grid-template-columns:minmax(170px,1.8fr) minmax(210px,2.8fr) 122px;gap:5px;align-items:center;width:100%;max-width:100%;height:36px;min-height:36px;margin:0;padding:2px 6px;border:1px solid var(--theme-line);border-radius:8px;background:var(--theme-surface);color:var(--theme-ink);box-sizing:border-box;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap}
+body.voyage-v47 .map-route-summary .map-route-heading,
+body.voyage-v47 .map-route-summary:not([data-compact="false"]) .map-route-heading{display:grid;grid-template-columns:61px minmax(0,1fr);align-items:center;gap:5px;flex:none;min-width:0}
+body.voyage-v47 .map-route-summary .map-route-heading>div{white-space:nowrap;line-height:27px}
+body.voyage-v47 .map-route-summary #map-plan-ship{font:700 13px/27px system-ui,sans-serif;color:var(--theme-ink)}
+body.voyage-v47 .map-route-summary #map-plan-sea{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body.voyage-v47 .map-route-summary #map-plan-route,
+body.voyage-v47 .map-route-summary:not([data-compact="false"]) #map-plan-route{display:block;min-width:0;max-width:100%;height:27px;min-height:27px;padding:0 5px;border:0;border-left:1px solid var(--theme-line);border-radius:0;background:transparent;color:var(--theme-ink);font:700 13px/27px system-ui,sans-serif;white-space:nowrap;overflow-x:auto;overflow-y:hidden;overflow-wrap:normal;text-align:center;scrollbar-width:thin}
+body.voyage-v47 .map-route-summary #map-plan-metrics,
+body.voyage-v47 .map-route-summary:not([data-compact="false"]) #map-plan-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;min-width:0;order:0;flex:none}
+body.voyage-v47 .map-route-summary #map-plan-metrics>span,
+body.voyage-v47 .map-route-summary:not([data-compact="false"]) #map-plan-metrics>span{display:block;min-width:0;padding:0 5px;border-left:1px solid var(--theme-line);text-align:center;white-space:nowrap}
+body.voyage-v47 .map-route-summary #map-plan-metrics small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body.voyage-v47 .map-route-summary #map-plan-metrics b{font:650 13px/27px system-ui,sans-serif;color:var(--theme-ink)}
+body.voyage-v47 .map-route-summary .map-voyage-action,
+body.voyage-v47 .map-route-summary:not([data-compact="false"]) .map-voyage-action{display:flex;gap:6px;flex:none;height:30px;margin:0}
+body.voyage-v47 .map-route-summary #map-voyage-primary,
+body.voyage-v47 .map-route-summary #map-voyage-status{width:80px;flex:0 0 80px}
+body.voyage-v47 .map-route-summary #map-voyage-more{width:36px;min-width:36px;flex:0 0 36px;background:var(--theme-surface-2);color:var(--theme-ink);border-color:var(--theme-line)}
+@media(min-width:1151px){
+ body.voyage-v47 .fleet-layout{display:grid;grid-template-columns:clamp(178px,13.5vw,246px) minmax(0,1fr);overflow:hidden;align-items:stretch}
+ body.voyage-v47 .fleet-sidebar{height:100%;min-height:0;max-height:none;overflow:hidden;box-sizing:border-box}
+ body.voyage-v47 #workshop-tree{flex:1 1 auto;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ body.voyage-v47 .voyage-main{display:flex;min-height:0;overflow:hidden}
+ body.voyage-v47 #chart-room{display:grid;grid-template-columns:minmax(0,1fr) clamp(292px,23vw,396px);grid-template-rows:min-content minmax(0,1fr);min-height:0;align-items:stretch}
+ body.voyage-v47 .workshop-deck{grid-column:1;grid-row:1;max-height:36dvh;overflow:auto}
+ body.voyage-v47 .chart-console{grid-column:2;grid-row:1 / 3;min-height:0;height:100%;overflow:auto;scrollbar-width:thin;scrollbar-gutter:stable}
+ body.voyage-v47 .map-area{grid-column:1;grid-row:2;min-height:0;overflow:hidden}
+ body.voyage-v47 .map-viewport{height:100%;min-height:0;overflow:auto;box-sizing:border-box}
+ body.voyage-v47 .map-chart-layout{flex:1 0 420px;min-height:420px;grid-template-columns:minmax(0,1fr) minmax(192px,.48fr);grid-template-rows:40px 36px minmax(0,1fr);align-items:stretch}
+ body.voyage-v47 .map-chart-layout>.map-canvas{grid-column:1;grid-row:3;container-type:size}
+ body.voyage-v47 .map-canvas>.map-frame{width:min(100cqw,calc(100cqh * var(--map-aspect,1)));max-width:100%;margin:0}
+ body.voyage-v47 .map-chart-layout>.map-side-info{grid-column:2;grid-row:3;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ body.voyage-v47 .map-chart-layout>#map-tabs{grid-column:1 / -1;grid-row:1;margin:0;flex-direction:row;overflow-x:auto}
+ body.voyage-v47 .map-chart-layout>#map-tabs button{width:auto;padding-inline:5px;font-size:13px}
+}
+@media(min-width:1600px){
+ body.voyage-v47 .map-chart-layout>.map-side-info{padding-inline:5px;gap:18px}
+ body.voyage-v47 .map-side-info .map-milestone-index button{font-size:14px;min-height:38px}
+ body.voyage-v47 .map-side-info .map-route-index li{font-size:15px;min-height:37px}
+ body.voyage-v47 .map-side-info>.chart-progress>.map-opened-label,
+ body.voyage-v47 .map-side-info>.chart-progress>.map-explored-label{font-size:18px}
+ body.voyage-v47 .map-side-info>.map-utility-toolbar button{font-size:14px}
+ body.voyage-v47 .map-chart-layout>#map-tabs button{font-size:16px}
+}
+@media(max-width:1150px){
+ body.voyage-v47 .fleet-layout{display:block;overflow:auto}
+ body.voyage-v47 .fleet-sidebar{height:auto;max-height:none;margin-bottom:10px}
+ body.voyage-v47 .workshop-actions{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:5px}
+ body.voyage-v47 #chart-room{display:flex;flex-direction:column;overflow:visible}
+ body.voyage-v47 #chart-room .workshop-deck,
+ body.voyage-v47 #chart-room .map-area,
+ body.voyage-v47 #chart-room .chart-console{width:100%;box-sizing:border-box;flex:none}
+ body.voyage-v47 .chart-console{height:auto;overflow:visible}
+ body.voyage-v47 .map-area{overflow:visible}
+ body.voyage-v47 .map-viewport{height:auto;min-height:0;overflow:visible}
+ body.voyage-v47 .map-chart-layout{flex:none;min-height:0}
+ @container sea-chart (min-width:640px){
+  body.voyage-v47 .map-chart-layout{grid-template-columns:minmax(0,1fr) minmax(200px,.48fr);grid-template-rows:auto auto auto}
+  body.voyage-v47 .map-chart-layout>.map-side-info{grid-column:2;grid-row:3}
+ }
+ body.voyage-v47 .map-summary-column>.map-route-summary[data-compact="true"]{display:flex;flex-wrap:wrap;height:auto;min-height:36px;gap:5px 7px;overflow:visible;padding:6px}
+ body.voyage-v47 .map-route-summary[data-compact="true"] .map-route-heading{flex:1 1 170px}
+ body.voyage-v47 .map-route-summary[data-compact="true"] .map-voyage-action{flex:0 0 122px;margin-left:auto}
+ body.voyage-v47 .map-route-summary[data-compact="true"] #map-plan-metrics{order:3;flex:1 1 100%}
+ body.voyage-v47 .map-route-summary[data-compact="true"] #map-plan-metrics>span:first-child{border-left:0}
+ body.voyage-v47 .map-side-info>.map-utility-toolbar{padding-top:4px}
+}
+@media(max-width:760px){
+ body.voyage-v47 .shell{width:calc(100% - 16px)}
+ body.voyage-v47 .map-viewport{padding:6px}
+ body.voyage-v47 .map-chart-layout{gap:8px}
+ body.voyage-v47 .map-chart-layout>#map-tabs button{min-height:44px;font-size:13px;padding:8px 12px}
+ body.voyage-v47 .map-side-info>.map-utility-toolbar button{min-height:44px;height:44px}
+ body.voyage-v47 .fleet-sidebar.mobile-collapsed #workshop-actions{display:none}
+ body.voyage-v47 .map-side-info .map-route-index li{min-height:36px}
+}
+@media(prefers-reduced-motion:reduce){body.voyage-v47 .recommended-path{animation:none}}
+/* One continuous recommendation panel, with the existing heading retained. */
+body.voyage-v47 .chart-console{box-sizing:border-box;padding:14px;border:1px solid var(--theme-line);border-radius:12px;background:var(--theme-surface);gap:12px}
+body.voyage-v47 .chart-console>.console-heading{flex:none;margin:0;padding:0;color:var(--theme-ink);font-size:23px;line-height:1.4}
+body.voyage-v47 #console-next>#route-planner-dialog.inline-planner{padding:0;border:0;border-radius:0;background:none}
+body.voyage-v47 .map-side-info>.map-utility-toolbar #map-issues{display:inline-flex;align-items:center;justify-content:center}
+body.voyage-v47 .map-side-info>.map-utility-toolbar #map-issues[data-has-issues="true"]{color:#b6601d}
+@media(pointer:coarse){body.voyage-v47 .map-side-info>.map-utility-toolbar #map-issues{width:44px;flex-basis:44px;min-height:44px}}
+
+/* workshop-v85 */
+/* v85: compact workshop list and two-line fleet cards. Presentation only. */
+body.voyage-v47 .workshop-tree-list { gap:8px; }
+body.voyage-v47 .workshop-tree-branch { padding:8px 5px; border:1px solid transparent; border-left:4px solid transparent; background:var(--theme-surface-2); box-shadow:none; }
+body.voyage-v47 .workshop-tree-branch.current { border-color:transparent; border-left-color:#efa900; background:var(--theme-glow); box-shadow:none; }
+body.voyage-v47 .workshop-tree-row { gap:3px; align-items:center; }
+body.voyage-v47 .tree-workshop { display:flex; flex-direction:column; align-items:stretch; justify-content:center; gap:1px; min-height:45px; padding:2px 0; background:transparent; }
+body.voyage-v47 .tree-workshop > .tree-workshop-name { flex:none; font-size:15px; line-height:1.5; }
+body.voyage-v47 .tree-workshop .workshop-status { flex:none; min-height:18px; font-size:12px; }
+body.voyage-v47 .tree-disclosure { flex:0 0 27px; min-width:27px; min-height:38px; font-size:17px; }
+body.voyage-v47 .workshop-settings { flex:0 0 29px; min-width:29px; min-height:34px; font-size:19px; }
+body.voyage-v47 .tree-ships[hidden] { display:none !important; }
+body.voyage-v47 .tree-ships { margin-top:7px; gap:5px; }
+body.voyage-v47 .tree-ships .tree-ship-select { min-height:51px; padding:5px; gap:2px; }
+body.voyage-v47 .workshops-toggle-all { min-height:26px; margin-bottom:5px; padding:2px 5px; }
+body.voyage-v47 .workshop-deck-heading { margin-bottom:7px; }
+body.voyage-v47 .workshop-deck-heading strong { font-size:21px; line-height:1.3; }
+body.voyage-v47 .voyage-deck-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; }
+body.voyage-v47 .deck-ship { min-width:0; border-radius:8px; }
+body.voyage-v47 .deck-select { padding:9px 9px 8px; gap:4px; min-height:65px; }
+body.voyage-v47 .deck-ship-title { padding-right:29px; gap:7px; line-height:20px; }
+body.voyage-v47 .deck-ship-title b { font-size:15px; }
+body.voyage-v47 .deck-ship-title small { font-size:13px; }
+body.voyage-v47 .deck-ship-summary { display:flex; align-items:center; gap:5px; min-width:0; white-space:nowrap; line-height:19px; }
+body.voyage-v47 .deck-build { flex:0 1 auto; font-size:13px; line-height:19px; }
+body.voyage-v47 .deck-select .ship-status { font-size:12px !important; line-height:19px !important; align-self:center; }
+body.voyage-v47 .deck-select .ship-status::before { display:none; }
+body.voyage-v47 .deck-summary-dot { flex:none; }
+body.voyage-v47 .deck-settings { top:5px; right:5px; width:29px; height:29px; border:1px solid var(--theme-line); border-radius:6px; font-size:19px; }
+body.voyage-v47 .deck-ship.selected { border-left:5px solid #efa900; }
+body.voyage-v47 .deck-ship.selected .deck-select { padding-left:5px; }
+body.voyage-v47 .deck-accessible-detail { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+body.voyage-v47 .deck-select:focus-visible,
+body.voyage-v47 .deck-settings:focus-visible,
+body.voyage-v47 .tree-workshop:focus-visible,
+body.voyage-v47 .tree-disclosure:focus-visible,
+body.voyage-v47 .workshop-settings:focus-visible { outline:3px solid var(--theme-accent); outline-offset:-3px; }
+@container (max-width:560px) {
+  body.voyage-v47 .voyage-deck-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@container (max-width:300px) {
+  body.voyage-v47 .voyage-deck-grid { grid-template-columns:1fr; }
+}
+@media (pointer:coarse) {
+  body.voyage-v47 .tree-disclosure, body.voyage-v47 .workshop-settings { min-height:44px; }
+  body.voyage-v47 .deck-settings { width:36px; height:36px; }
+  body.voyage-v47 .deck-ship-title { padding-right:36px; }
+}
+body.voyage-v47 .workshop-actions { display:grid; gap:7px; padding-top:14px; }
+body.voyage-v47 .workshop-actions .tree-overview { display:block; width:100%; min-height:38px; margin:0; padding:7px 8px; font-size:13px; border:1px solid var(--theme-line); border-radius:7px; background:var(--theme-surface); color:var(--theme-ink); }
+body.voyage-v47 .workshop-actions .tree-overview:hover { background:var(--theme-glow); color:var(--theme-accent); }
+
+/* Four cards remain readable at the narrowest three-column desktop width. */
+@container (min-width:561px) and (max-width:700px) {
+  body.voyage-v47 .deck-select { padding-inline:7px; }
+  body.voyage-v47 .deck-ship-title { gap:3px; padding-right:25px; }
+  body.voyage-v47 .deck-ship-title b { font-size:12px; }
+  body.voyage-v47 .deck-ship-title small { font-size:11px; }
+  body.voyage-v47 .deck-settings { width:26px; height:26px; font-size:17px; }
+  body.voyage-v47 .deck-ship-summary { gap:3px; }
+  body.voyage-v47 .deck-build { font-size:11px; }
+  body.voyage-v47 .deck-select .ship-status { font-size:11px !important; }
+}
+body.voyage-v47 .deck-ship.selected .deck-settings { background:#edf8fc; color:#154b62; border-color:#a9cbd9; }
+body.voyage-v47 .deck-ship.selected .deck-settings:hover { background:#d3eff7; color:#103e53; }
+
+/* recommendation-v85 */
+/* v85 blueprint: vertical selection and bottom-aligned actions.
+   Keep all settings/info disclosures and use theme colors in every theme. */
+body.voyage-v47 #console-next,
+body.voyage-v47 #console-next > #route-planner-dialog.inline-planner {
+  display:flex;
+  flex-direction:column;
+  flex:1 0 auto;
+  min-width:0;
+}
+body.voyage-v47 #console-next #planner-results {
+  display:flex;
+  flex-direction:column;
+  flex:1 0 auto;
+  gap:10px;
+  margin-top:14px;
+}
+body.voyage-v47 #console-next .candidate-list-heading {
+  margin:0 0 2px;
+  color:var(--theme-ink);
+  font-size:20px;
+  line-height:1.4;
+}
+body.voyage-v47 #console-next .candidate-choices {
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+body.voyage-v47 #console-next .candidate-choices button {
+  display:flex;
+  align-items:center;
+  gap:13px;
+  width:100%;
+  min-height:48px;
+  padding:9px 14px;
+  border-radius:7px;
+  text-align:left;
+  font-size:20px;
+  font-weight:650;
+  line-height:1.35;
+  background:var(--theme-surface-2);
+  color:var(--theme-ink);
+}
+body.voyage-v47 #console-next .candidate-choices button[aria-pressed="true"] {
+  background:var(--theme-glow);
+  border-color:var(--theme-accent);
+  box-shadow:inset 4px 0 var(--theme-accent);
+}
+body.voyage-v47 #console-next .candidate-check {
+  display:grid;
+  place-items:center;
+  flex:0 0 19px;
+  width:19px;
+  height:19px;
+  box-sizing:border-box;
+  border:1.5px solid var(--theme-muted);
+  border-radius:50%;
+  font:800 13px/1 system-ui,sans-serif;
+}
+body.voyage-v47 #console-next [aria-pressed="true"] .candidate-check {
+  background:var(--theme-accent);
+  border-color:var(--theme-accent);
+  color:var(--theme-surface);
+}
+body.voyage-v47 #console-next .candidate-choice-route { min-width:0;overflow-wrap:anywhere; }
+body.voyage-v47 #console-next .candidate-choices button:focus-visible {
+  outline:3px solid var(--theme-accent);
+  outline-offset:2px;
+}
+body.voyage-v47 #console-next .planner-result {
+  display:flex;
+  flex-direction:column;
+  flex:1 0 auto;
+  gap:0;
+}
+body.voyage-v47 #console-next .planner-result-heading {
+  gap:8px;
+  margin:0 0 8px;
+  font-size:11px;
+  line-height:1.5;
+}
+body.voyage-v47 #console-next .planner-result-heading span { min-width:0;overflow-wrap:anywhere; }
+body.voyage-v47 #console-next .planner-result > .route-facts {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0;
+  padding:14px 0 16px;
+  border-block:1px solid var(--theme-line);
+}
+body.voyage-v47 #console-next .route-facts span {
+  min-width:0;
+  padding-inline:6px;
+  font-size:12px;
+  line-height:1.5;
+}
+body.voyage-v47 #console-next .route-facts span + span {
+  border-left:1px solid var(--theme-line);
+  padding-left:14px;
+}
+body.voyage-v47 #console-next .route-facts b {
+  display:block;
+  margin-top:4px;
+  color:var(--theme-ink);
+  font-size:clamp(17px,1.45vw,24px);
+  font-weight:750;
+  line-height:1.45;
+  overflow-wrap:anywhere;
+}
+body.voyage-v47 #console-next .candidate-benefits {
+  margin:0;
+  padding:14px 6px 18px;
+  border:0;
+  font-size:13px;
+  line-height:1.6;
+}
+body.voyage-v47 #console-next .candidate-benefits > div {
+  grid-template-columns:6em minmax(0,1fr);
+  gap:12px;
+  margin-bottom:8px;
+}
+body.voyage-v47 #console-next .candidate-ship-choice { margin-bottom:14px; }
+body.voyage-v47 #console-next .candidate-actions {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin-top:auto;
+  padding-top:14px;
+}
+body.voyage-v47 #console-next .candidate-actions button { min-height:50px;font-size:15px; }
+body.voyage-v47 #console-next #planner-status:empty { display:none; }
+@media(max-width:760px) {
+  body.voyage-v47 #console-next .route-facts b { font-size:20px; }
+  body.voyage-v47 #console-next .candidate-choices button { min-height:48px; }
+}
+@media(max-width:380px) {
+  body.voyage-v47 #console-next .route-facts b { font-size:17px; }
+  body.voyage-v47 #console-next .candidate-benefits > div { grid-template-columns:5em minmax(0,1fr);gap:8px; }
+  body.voyage-v47 #console-next .candidate-actions { gap:6px; }
+  body.voyage-v47 #console-next .candidate-actions button { font-size:13px; }
+}
+
+/* reference-v86 */
+/* v86: reference composition. Layout only; the original node, route and voyage
+   controls keep their handlers, IDs, validation and stored data. */
+body.voyage-v47 .shell{width:calc(100% - 64px);max-width:1520px}
+body.voyage-v47 #chart-room{gap:0 10px;isolation:isolate;position:relative}
+body.voyage-v47 .workshop-deck{padding:10px 10px 12px;border-radius:12px 12px 0 0;border-bottom:0;background:var(--theme-surface)}
+body.voyage-v47 .map-viewport{border-radius:0 0 12px 12px;border-top:0;padding:0 10px 10px;background:var(--theme-surface)}
+body.voyage-v47 .map-chart-header{display:flex;align-items:center;gap:8px;min-width:0;border-bottom:1px solid var(--theme-line);padding-bottom:5px}
+body.voyage-v47 .map-chart-header>#map-tabs{display:flex;flex:1 1 auto;flex-direction:row;flex-wrap:nowrap;gap:0;min-width:0;margin:0;padding:0;overflow-x:auto;border:0;background:transparent;border-radius:0}
+body.voyage-v47 .map-chart-header>#map-tabs button{flex:1 0 auto;min-width:0;width:auto;min-height:36px;margin:0;padding:6px 9px;border:0;border-radius:0;white-space:nowrap;background:transparent;color:var(--theme-ink);font-size:14px;box-shadow:none}
+body.voyage-v47 .map-chart-header>#map-tabs button.locked:not([aria-selected="true"]){opacity:.6}
+body.voyage-v47 .map-chart-header>#map-tabs button[aria-selected="true"]{color:var(--theme-accent);font-weight:800;box-shadow:inset 0 -3px var(--theme-accent)}
+body.voyage-v47 .map-chart-header>.map-utility-toolbar{display:flex;flex:none;gap:5px;margin:0;padding:0;align-items:center}
+body.voyage-v47 .map-chart-header>.map-utility-toolbar button{min-height:32px;height:32px;padding:4px 8px;margin:0;border:1px solid var(--theme-line);border-radius:6px;background:var(--theme-surface-2);color:var(--theme-ink);font-size:12px;white-space:nowrap}
+body.voyage-v47 .map-chart-header>.map-utility-toolbar #map-issues{display:inline-flex;align-items:center;justify-content:center;width:26px;min-width:26px;padding:3px}
+body.voyage-v47 .map-chart-header #map-issues[data-has-issues="true"]{color:#b6601d}
+body.voyage-v47 .map-chart-header button:focus-visible{outline:2px solid var(--theme-accent);outline-offset:-2px}
+body.voyage-v47 .map-chart-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:10px}
+body.voyage-v47 .map-chart-layout>.map-chart-header{grid-column:1 / -1;grid-row:1}
+body.voyage-v47 .map-chart-layout>.map-canvas{grid-column:1;grid-row:2}
+body.voyage-v47 .map-chart-layout>.map-side-info{grid-column:1;grid-row:3;border:1px solid var(--theme-line);border-radius:8px;padding:9px;gap:16px;background:var(--theme-surface);align-self:stretch}
+body.voyage-v47 .map-side-info>.map-summary-column{flex:none;min-width:0}
+body.voyage-v47 .map-side-info .map-route-summary,
+body.voyage-v47 .map-side-info .map-route-summary[data-compact]{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:32px auto;gap:10px 6px;height:auto;min-height:0;width:100%;max-width:100%;padding:0 0 12px;margin:0;border:0;border-bottom:1px solid var(--theme-line);border-radius:0;background:transparent;overflow:visible}
+body.voyage-v47 .map-side-info .map-route-summary .map-route-heading{grid-column:1;grid-row:1;display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden}
+body.voyage-v47 .map-side-info .map-route-heading>div{flex:none}
+body.voyage-v47 .map-side-info #map-plan-ship{font-size:14px}
+body.voyage-v47 .map-side-info .map-route-summary #map-plan-route{flex:1 1 auto;min-width:0;width:auto;border:0;padding:0 2px;text-align:left;font-size:14px;scrollbar-width:thin}
+body.voyage-v47 .map-side-info .map-route-summary .map-voyage-action{grid-column:2;grid-row:1;display:flex;margin:0;height:30px;gap:5px}
+body.voyage-v47 .map-side-info .map-route-summary #map-voyage-primary,
+body.voyage-v47 .map-side-info .map-route-summary #map-voyage-status{width:60px;flex:0 0 60px;min-width:0;font-size:13px}
+body.voyage-v47 .map-side-info .map-route-summary #map-voyage-more{width:30px;min-width:30px;flex:0 0 30px}
+body.voyage-v47 .map-side-info .map-route-summary #map-plan-metrics{grid-column:1 / -1;grid-row:2;display:grid;grid-template-columns:1.25fr .8fr 1fr;gap:6px;order:0;min-width:0}
+body.voyage-v47 .map-side-info .map-route-summary #map-plan-metrics>span{display:flex;align-items:baseline;justify-content:flex-start;flex-wrap:wrap;gap:3px;padding:0;border:0;min-width:0;white-space:normal;text-align:left}
+body.voyage-v47 .map-side-info .map-route-summary #map-plan-metrics small{position:static;width:auto;height:auto;overflow:visible;clip-path:none;color:var(--theme-muted);font-size:11px;white-space:nowrap}
+body.voyage-v47 .map-side-info .map-route-summary #map-plan-metrics b{font-size:12px;line-height:1.6;white-space:nowrap}
+body.voyage-v47 .map-side-info>.chart-progress>.map-opened-label{padding:4px 8px;border-radius:5px;background:#0b4f65;color:#fff}
+body.voyage-v47 .map-side-info .chart-progress #map-count{color:inherit}
+body.voyage-v47 .map-side-info>.chart-progress>.map-opened-label,
+body.voyage-v47 .map-side-info>.chart-progress>.map-explored-label{font-size:15px}
+body.voyage-v47 .map-side-info>.chart-progress>.progress-track{height:10px;min-height:10px;margin:7px 0 12px}
+body.voyage-v47 .map-side-info .map-route-index{gap:4px}
+body.voyage-v47 .map-side-info .map-route-index li{min-height:28px;padding:3px 2px;border:0;background:transparent;border-radius:0;font-size:14px}
+body.voyage-v47 .map-side-info .map-milestone-index button{min-height:34px;font-size:12px}
+body.voyage-v47 .deck-select{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:20px 18px;gap:0 4px;padding:6px 36px 6px 8px;min-height:52px}
+body.voyage-v47 .deck-ship-title,body.voyage-v47 .deck-ship-summary{display:contents}
+body.voyage-v47 .deck-ship-title b{grid-column:1 / 3;grid-row:1;font-size:14px;line-height:20px}
+body.voyage-v47 .deck-ship-title small{grid-column:1;grid-row:2;font-size:12px;line-height:18px}
+body.voyage-v47 .deck-build{grid-column:2;grid-row:2;font-size:12px;line-height:18px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.voyage-v47 .deck-summary-dot{display:none}
+body.voyage-v47 .deck-select .ship-status{grid-column:3;grid-row:1 / 3;align-self:center;white-space:nowrap;font-size:12px!important}
+body.voyage-v47 .deck-settings{top:50%;transform:translateY(-50%);right:5px}
+body.voyage-v47 .deck-ship.selected .deck-select{padding-left:4px}
+@media(min-width:1151px){
+ body.voyage-v47 .fleet-layout{grid-template-columns:clamp(175px,13.5vw,218px) minmax(0,1fr);gap:10px}
+ body.voyage-v47 #chart-room{grid-template-columns:minmax(0,1fr) clamp(270px,21vw,340px)}
+ body.voyage-v47 .map-chart-layout{flex:1 0 360px;min-height:360px;grid-template-columns:minmax(0,1fr) minmax(238px,.63fr);grid-template-rows:42px minmax(0,1fr)}
+ body.voyage-v47 .map-chart-layout>.map-canvas{grid-column:1;grid-row:2;container-type:size}
+ body.voyage-v47 .map-chart-layout>.map-side-info{grid-column:2;grid-row:2;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+ body.voyage-v47 .map-canvas>.map-frame{width:min(100cqw,calc(100cqh * var(--map-aspect,1)));margin:0}
+}
+@media(min-width:1151px) and (max-width:1400px){
+ body.voyage-v47 .shell{width:calc(100% - 40px)}
+ body.voyage-v47 .map-chart-layout{grid-template-columns:minmax(0,1fr) 230px}
+ body.voyage-v47 .map-chart-header{gap:4px}
+ body.voyage-v47 .map-chart-header>#map-tabs button{padding-inline:7px;font-size:12px}
+ body.voyage-v47 .deck-select{grid-template-columns:auto minmax(0,1fr);padding-right:31px}
+ body.voyage-v47 .deck-select .ship-status{grid-column:2;grid-row:1;font-size:10px!important;justify-self:end}
+ body.voyage-v47 .deck-ship-title b{grid-column:1;font-size:12px}
+}
+@media(max-width:1150px){
+ body.voyage-v47 .shell{width:calc(100% - 32px)}
+ body.voyage-v47 .map-chart-layout{flex:none;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto}
+ body.voyage-v47 .map-chart-layout>.map-canvas{grid-column:1;grid-row:2}
+ body.voyage-v47 .map-chart-layout>.map-side-info{grid-column:1;grid-row:3}
+ body.voyage-v47 .map-canvas>.map-frame{width:100%}
+ @container sea-chart (min-width:640px){
+  body.voyage-v47 .map-chart-layout{grid-template-columns:minmax(0,1fr) minmax(238px,.63fr);grid-template-rows:auto auto}
+  body.voyage-v47 .map-chart-layout>.map-side-info{grid-column:2;grid-row:2}
+ }
+}
+@media(max-width:760px){
+ body.voyage-v47 .shell{width:calc(100% - 16px)}
+ body.voyage-v47 .map-chart-header{flex-wrap:wrap}
+ body.voyage-v47 .map-chart-header>#map-tabs{flex-basis:100%}
+ body.voyage-v47 .map-chart-header>.map-utility-toolbar{margin-left:auto}
+ body.voyage-v47 .map-chart-header>#map-tabs button,body.voyage-v47 .map-chart-header>.map-utility-toolbar button{min-height:44px}
+ body.voyage-v47 .deck-select .ship-status{font-size:11px!important}
+}
+@media(pointer:coarse){
+ body.voyage-v47 .deck-select{padding-right:43px;min-height:56px}
+ body.voyage-v47 .map-side-info .map-route-summary[data-compact]{grid-template-rows:44px auto}
+ body.voyage-v47 .map-side-info .map-route-summary .map-voyage-action{height:44px}
+ body.voyage-v47 .map-side-info .map-route-summary #map-voyage-primary,body.voyage-v47 .map-side-info .map-route-summary #map-voyage-status,body.voyage-v47 .map-side-info .map-route-summary #map-voyage-more{min-height:44px;height:44px}
+ body.voyage-v47 .map-side-info .map-route-summary #map-voyage-more{width:44px;flex-basis:44px}
+}
+body.voyage-v47 .deck-select .ship-status::before{display:block;width:7px;height:7px;flex:0 0 7px}
+
+/* layout-v87 */
+/* v87: four layout corrections only. No route, voyage or calculation changes. */
+body.voyage-v47 #console-next {container-type:inline-size;}
+body.voyage-v47 #console-next .route-facts b {
+  font-size:17px;line-height:1.5;white-space:nowrap;overflow-wrap:normal;
+  font-variant-numeric:tabular-nums;
+}
+@container (max-width:280px) {
+  body.voyage-v47 #console-next .planner-result > .route-facts {
+    grid-template-columns:minmax(0,1fr);gap:8px;
+  }
+  body.voyage-v47 #console-next .route-facts span {
+    display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0;
+  }
+  body.voyage-v47 #console-next .route-facts span + span {border:0;padding:0;}
+  body.voyage-v47 #console-next .route-facts b {margin:0;}
+}
+/* Keep actions in the original result/event subtree, pinned to the panel bottom. */
+body.voyage-v47 #console-next .planner-result {display:contents;}
+body.voyage-v47 #console-next .candidate-actions {
+  position:sticky;bottom:0;z-index:3;flex:none;align-self:stretch;
+  margin-top:auto;padding:10px 0 0;background:var(--theme-surface);
+  border-top:1px solid var(--theme-line);
+  box-shadow:0 -8px 0 var(--theme-surface);
+}
+body.voyage-v47 #console-next .candidate-actions button {min-height:44px;}
+@media(min-width:1151px) {
+  body.voyage-v47 .chart-console {
+    min-height:0;max-height:100%;overflow-y:auto;overflow-x:hidden;
+    overscroll-behavior:contain;scroll-padding-block:8px 68px;
+  }
+  body.voyage-v47 #console-next {flex:1 0 auto;}
+  body.voyage-v47 #console-next #planner-results {min-height:68px;}
+}
+body.voyage-v47 .deck-select,
+body.voyage-v47 .deck-ship.selected .deck-select {padding-left:12px;text-align:left;}
+/* Explicitly clear inherited column direction: ship + route share the top row. */
+body.voyage-v47 .map-side-info .map-route-summary .map-route-heading {
+  flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;text-align:left;
+}
+body.voyage-v47 .map-side-info .map-route-summary .map-route-heading > div {line-height:30px;}
+body.voyage-v47 .map-side-info .map-route-summary #map-plan-route {
+  text-align:left;white-space:nowrap;overflow-wrap:normal;padding:0;min-width:0;
+}
+body.voyage-v47 .map-side-info .map-route-summary #map-plan-metrics {
+  grid-template-columns:minmax(0,1.35fr) minmax(0,.75fr) minmax(0,1fr);gap:8px;
+}
+body.voyage-v47 .map-side-info .map-route-summary #map-plan-metrics > span {
+  display:flex;flex-direction:column;align-items:flex-start;gap:1px;flex-wrap:nowrap;
+}
+body.voyage-v47 .map-side-info .map-route-summary #map-plan-metrics b {font-variant-numeric:tabular-nums;}
+
+/* countdown-v88 */
+/* v88: only the per-boat route countdown. */
+body.voyage-v47 .map-side-info .map-route-index li > strong{flex-shrink:0}
+body.voyage-v47 .map-side-info .map-route-index li > span:not(.map-ship-countdown){min-width:0}
+body.voyage-v47 .map-side-info .map-route-index .map-ship-countdown{margin-left:auto;flex:0 0 auto;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:12px}
+body.voyage-v47 .map-side-info .map-route-index .map-ship-countdown[hidden]{display:none}
+
+/* compact-v89 */
+/* v89: selection-only workshop rows and single-line ship cards.
+   The three-column layout, chart and recommendation widths stay unchanged. */
+body.voyage-v47 .workshop-tree-list{gap:6px}
+body.voyage-v47 .workshop-tree-branch{padding:3px 2px;border-left-width:3px}
+body.voyage-v47 .workshop-tree-row{gap:3px;min-width:0}
+body.voyage-v47 .tree-workshop{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;min-height:34px;padding:0;white-space:nowrap}
+body.voyage-v47 .workshop-identity{display:flex;align-items:center;gap:8px;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:var(--theme-muted) transparent;overscroll-behavior-x:contain;text-overflow:clip}
+body.voyage-v47 .workshop-identity::-webkit-scrollbar{height:6px}
+body.voyage-v47 .workshop-identity::-webkit-scrollbar-thumb{background:var(--theme-muted);border-radius:3px}
+body.voyage-v47 .workshop-identity::-webkit-scrollbar-track{background:transparent}
+body.voyage-v47 .workshop-identity>.tree-workshop-name{flex:none;min-width:0;font-size:12px;line-height:20px;white-space:nowrap}
+body.voyage-v47 .workshop-identity>.workshop-note{flex:none;min-width:0;margin:0;color:var(--theme-muted);font:400 11px/20px system-ui;white-space:nowrap}
+body.voyage-v47 .tree-workshop>.workshop-status{min-width:0;min-height:0;font-size:11px;line-height:20px;white-space:nowrap;margin:0}
+body.voyage-v47 .workshop-settings{flex:0 0 24px;min-width:24px;min-height:32px;padding:0;font-size:18px}
+body.voyage-v47 #fleet-manager{padding-inline:6px}
+body.voyage-v47 #fleet-manager{display:flex;flex-direction:column;overflow:hidden}
+body.voyage-v47 #fleet-manager>.tree-heading,body.voyage-v47 #workshop-actions{flex:none}
+body.voyage-v47 #fleet-manager #workshop-tree{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin}
+body.voyage-v47 #workshop-actions{margin-top:auto}
+body.voyage-v47 .workshop-deck {
+  container: ship-deck / inline-size;
+}
+body.voyage-v47 .voyage-deck-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  overflow: visible;
+}
+body.voyage-v47 .voyage-deck-grid > .deck-ship {
+  min-width: 0;
+}
+@container ship-deck (max-width: 899px) {
+  body.voyage-v47 .voyage-deck-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container ship-deck (max-width: 449px) {
+  body.voyage-v47 .voyage-deck-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+body.voyage-v47 .deck-select,body.voyage-v47 .deck-ship.selected .deck-select{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-rows:24px;align-items:center;gap:5px;min-height:38px;padding:6px 38px 6px 8px;white-space:nowrap}
+body.voyage-v47 .deck-ship-title,body.voyage-v47 .deck-ship-summary{display:contents}
+body.voyage-v47 .deck-ship-title b{grid-column:1;grid-row:1;font-size:13px;line-height:24px}
+body.voyage-v47 .deck-ship-title small{grid-column:2;grid-row:1;font-size:12px;line-height:24px}
+body.voyage-v47 .deck-build{grid-column:3;grid-row:1;min-width:0;font-size:12px;line-height:24px;white-space:nowrap;overflow:visible;text-overflow:clip}
+body.voyage-v47 .deck-select .ship-status{grid-column:4;grid-row:1;justify-self:end;font-size:11px!important;line-height:24px!important;white-space:nowrap}
+body.voyage-v47 .deck-settings{width:28px;height:28px;top:50%;right:4px;transform:translateY(-50%)}
+@media(max-width:1150px){
+ body.voyage-v47 #fleet-manager{max-height:320px}
+ body.voyage-v47 #fleet-manager #workshop-tree{max-height:210px}
+}
+@media(pointer:coarse){
+ body.voyage-v47 .tree-workshop{min-height:44px}
+ body.voyage-v47 .workshop-settings{flex-basis:36px;min-width:36px;min-height:44px}
+ body.voyage-v47 .deck-select,body.voyage-v47 .deck-ship.selected .deck-select{min-height:44px;padding-right:44px}
+ body.voyage-v47 .deck-settings{width:36px;height:36px}
+}
+
+/* refinement-v90 */
+/* v90: presentation only. Existing voyage, recommendation and settings handlers remain in use. */
+body.voyage-v47 .voyage-deck-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;overflow:visible}
+body.voyage-v47 .deck-ship{border:1px solid var(--theme-line);box-shadow:none;min-width:0}
+body.voyage-v47 .deck-ship.selected{border:1px solid var(--theme-line);border-left:3px solid #efa900;background:#12475d;box-shadow:none}
+body.voyage-v47 .deck-select,body.voyage-v47 .deck-ship.selected .deck-select{grid-template-columns:auto auto auto minmax(0,1fr);gap:3px;padding:4px 34px 4px 6px;min-height:36px;border:0;box-shadow:none;background:transparent}
+body.voyage-v47 .deck-ship-title b{font-weight:600;font-size:12px}
+body.voyage-v47 .deck-ship-title small,body.voyage-v47 .deck-build{font-weight:400;font-size:11px}
+body.voyage-v47 .deck-select .ship-status{font-size:10px!important;justify-self:end}
+body.voyage-v47 .deck-settings{border:1px solid var(--theme-line);box-shadow:none;width:28px;height:28px;right:3px}
+body.voyage-v47 #map-progress-management,body.voyage-v47 #map-help{border:1px solid var(--theme-line);box-shadow:none}
+body.voyage-v47 .deck-select:focus-visible,body.voyage-v47 .deck-settings:focus-visible,body.voyage-v47 #map-progress-management:focus-visible,body.voyage-v47 #map-help:focus-visible{outline:3px solid #e99b22;outline-offset:2px;box-shadow:none}
+body.voyage-v47 .map-side-info .map-route-index{display:grid;grid-template-columns:max-content minmax(0,max-content) max-content;column-gap:12px;row-gap:4px;align-items:center}
+body.voyage-v47 .map-side-info .map-route-index li{display:grid;grid-template-columns:subgrid;grid-column:1/-1;column-gap:12px;min-height:25px;padding:0;border:0;background:transparent;white-space:nowrap;font-size:12px;overflow-wrap:normal}
+body.voyage-v47 .map-side-info .map-route-index li::before{display:none}
+body.voyage-v47 .map-side-info .map-route-index strong{display:flex;align-items:center;gap:6px;margin:0;font-weight:500}
+body.voyage-v47 .map-side-info .map-route-index strong::before{content:"";width:9px;height:9px;flex:none;border-radius:50%;background:var(--route-color)}
+body.voyage-v47 .map-side-info .map-route-index li>span{overflow-wrap:normal;white-space:nowrap}
+body.voyage-v47 .map-side-info .map-route-index .map-ship-countdown{margin-left:0;justify-self:start;font-variant-numeric:tabular-nums;font-feature-settings:"tnum";min-width:8ch}
+body.voyage-v47 .map-side-info .map-route-index .map-ship-countdown.status-due{color:#b65b0a}
+body.voyage-v47 #console-next .planner-purpose{margin-bottom:0}
+body.voyage-v47 #console-next #next-step{display:flex;align-items:center;justify-content:flex-start;gap:6px;margin:3px 0 8px;padding:0;border:0;background:none;box-shadow:none}
+body.voyage-v47 #console-next #next-step-title{flex:0 1 auto;font-size:12px;line-height:1.5;font-weight:400;color:var(--theme-muted)}
+body.voyage-v47 #console-next .recommendation-info{align-self:center;padding:0}
+body.voyage-v47 #console-next #recommendation-info-toggle{width:20px;min-width:20px;height:20px;min-height:20px;font-size:12px}
+@container ship-deck (max-width:749px){
+ body.voyage-v47 .deck-select,body.voyage-v47 .deck-ship.selected .deck-select{gap:2px;padding-left:4px;padding-right:32px}
+ body.voyage-v47 .deck-ship-title b{font-size:11px}
+ body.voyage-v47 .deck-ship-title small,body.voyage-v47 .deck-build{font-size:10px}
+}
+@media(pointer:coarse){
+ body.voyage-v47 .deck-select,body.voyage-v47 .deck-ship.selected .deck-select{min-height:44px;padding-right:40px}
+ body.voyage-v47 .deck-settings{width:36px;height:36px}
+}
+body.voyage-v47{--fleet-due-color:#af5911}
+html[data-theme="night"] body.voyage-v47{--fleet-due-color:#ffc47b}
+body.voyage-v47 .deck-select .ship-status.status-due,body.voyage-v47 .map-side-info .map-route-index .map-ship-countdown.status-due{color:var(--fleet-due-color)}
+body.voyage-v47 .deck-ship.selected .ship-status.status-due{color:#ffd09a}
+body.voyage-v47 .deck-select .ship-status::before{content:"";display:inline-block;width:5px;height:5px;vertical-align:middle;margin-right:3px;border-radius:50%;background:currentColor}
+
+body.voyage-v47 .map-side-info .map-route-index li>span:not(.map-ship-countdown){white-space:normal;overflow-wrap:anywhere}
+body.voyage-v47 .deck-select .ship-status{gap:0}
+/* Preserve complete ship information on narrow screens, using the existing
+   v89.1 responsive rows rather than hiding rank, build or status. */
+@container ship-deck (max-width:599px){
+ body.voyage-v47 .voyage-deck-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container ship-deck (max-width:449px){
+ body.voyage-v47 .voyage-deck-grid{grid-template-columns:minmax(0,1fr)}
+}
+
+/* status-v91 */
+/* v91: state-specific recommendation content; keep the existing column geometry and theme. */
+body.voyage-v47 #recommendation-ship-state[hidden],body.voyage-v47 #route-planner-dialog[hidden]{display:none!important}
+body.voyage-v47 #recommendation-ship-state{min-width:0;padding:0}
+body.voyage-v47 .recommendation-ship-status{display:flex;align-items:center;gap:8px;margin:4px 0 20px;font-size:15px;font-weight:600;line-height:1.6}
+body.voyage-v47 .recommendation-ship-status::before{content:"";width:10px;height:10px;flex:none;border-radius:50%;background:var(--theme-accent)}
+body.voyage-v47 .recommendation-ship-status.due::before{background:var(--fleet-due-color)}
+body.voyage-v47 .recommendation-return-card{border:1px solid color-mix(in srgb,var(--fleet-due-color) 35%,var(--theme-line));border-radius:10px;padding:14px;background:color-mix(in srgb,var(--fleet-due-color) 5%,var(--theme-surface))}
+body.voyage-v47 .recommendation-return-row+ .recommendation-return-row{border-top:1px solid var(--theme-line);margin-top:14px;padding-top:14px}
+body.voyage-v47 .recommendation-return-row strong{display:flex;align-items:center;gap:8px;color:var(--fleet-due-color);font-size:15px;font-weight:600}
+body.voyage-v47 .recommendation-return-row strong::before{content:"";width:10px;height:10px;flex:none;border-radius:50%;background:currentColor}
+body.voyage-v47 .recommendation-return-row p{margin:9px 0;font-size:14px;overflow-wrap:anywhere}
+body.voyage-v47 .recommendation-return-row button{width:100%;min-height:36px;padding:6px 10px;border:1px solid var(--theme-line);border-radius:6px;background:var(--theme-surface);color:var(--theme-ink);font-size:13px;font-weight:600;box-shadow:none}
+body.voyage-v47 .recommendation-return-row button:focus-visible{outline:3px solid var(--theme-accent);outline-offset:2px}
+body.voyage-v47 .recommendation-return-empty{margin:0;color:var(--theme-muted);font-size:13px}
+body.voyage-v47 .map-side-info .chart-progress{display:grid;grid-template-columns:minmax(0,1fr);gap:0;background:none;border:0;box-shadow:none;padding:0}
+body.voyage-v47 .map-side-info .chart-progress .map-opened-label,body.voyage-v47 .map-side-info .chart-progress .map-explored-label{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:0 0 7px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--theme-ink);font-size:13px;line-height:1.5;font-weight:400}
+body.voyage-v47 .map-side-info .chart-progress #map-count,body.voyage-v47 .map-side-info .chart-progress #map-explored-count{margin:0;padding:0;border:0;background:none;box-shadow:none;color:inherit;font-size:inherit;font-weight:400;font-variant-numeric:tabular-nums}
+body.voyage-v47 .map-side-info .chart-progress>.progress-track{width:100%;height:6px;min-height:6px;margin:0 0 16px;padding:0;border:0;border-radius:99px;overflow:hidden;background:var(--theme-line)}
+body.voyage-v47 .map-side-info .chart-progress>.progress-track i{display:block;height:100%;border-radius:inherit;background:var(--theme-accent)}
+
+/* fixes-v92 */
+/* v92: neutral equal progress labels; override the older first-child rule. */
+body.voyage-v47 .map-side-info > .chart-progress > div.map-opened-label,
+body.voyage-v47 .map-side-info > .chart-progress > div.map-explored-label{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:0 0 7px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--theme-ink);font-size:13px;line-height:1.5;font-weight:400}
+body.voyage-v47 .map-side-info .map-route-summary #map-plan-metrics[hidden]{display:none}
+body.voyage-v47 .map-side-info .map-route-summary[data-has-metrics="false"]{grid-template-rows:32px;row-gap:0}
+body.voyage-v47 .map-side-info .map-route-index .map-ship-countdown.status-ready{color:var(--theme-ink)}
+body.voyage-v47 #console-next #recommendation-ship-state{border:0;border-radius:0;background:transparent;box-shadow:none;padding:0}
+body.voyage-v47 #recommendation-ship-state .recommendation-ship-status{margin:0 0 14px}
+body.voyage-v47 #recommendation-ship-state .recommendation-ship-status.due{margin-bottom:0}
+@media(pointer:coarse){body.voyage-v47 .map-side-info .map-route-summary[data-has-metrics="false"]{grid-template-rows:44px}}
+
+/* upgrade-v93 */
+/* v93: next-rank preparation, without changing console geometry or theme. */
+body.voyage-v47 .upgrade-preparation{margin-top:24px;padding-top:20px;border-top:1px solid var(--theme-line);color:var(--theme-ink)}
+body.voyage-v47 .upgrade-preparation h3{margin:0 0 8px;font-size:17px;font-weight:600;line-height:1.5}
+body.voyage-v47 .upgrade-preparation .upgrade-ranks{margin:0 0 16px;color:var(--theme-muted);font-size:13px;line-height:1.6}
+body.voyage-v47 .upgrade-builds{display:flex;align-items:center;gap:14px;margin:0 0 20px}
+body.voyage-v47 .upgrade-builds div{display:flex;flex-direction:column;gap:4px;min-width:0}
+body.voyage-v47 .upgrade-builds div span{color:var(--theme-muted);font-size:12px}
+body.voyage-v47 .upgrade-builds strong{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+body.voyage-v47 .upgrade-preparation h4{margin:0 0 10px;font-size:14px;font-weight:600}
+body.voyage-v47 .upgrade-preparation ul{list-style:none;padding:0;margin:0}
+body.voyage-v47 .upgrade-preparation li{display:grid;grid-template-columns:1fr;gap:4px;padding:10px 0;line-height:1.5;font-size:14px}
+body.voyage-v47 .upgrade-preparation li+li{border-top:1px solid var(--theme-line)}
+body.voyage-v47 .upgrade-preparation li strong{font-weight:600}
+body.voyage-v47 .upgrade-preparation .upgrade-current{color:var(--theme-muted);font-size:13px}
+body.voyage-v47 .upgrade-preparation .upgrade-target{color:var(--theme-ink);font-weight:600;overflow-wrap:anywhere}

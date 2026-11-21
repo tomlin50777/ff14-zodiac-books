@@ -3,12 +3,20 @@
 'use strict';
 const maxRank=root.SubVoyageData.rankCap;
 const KEY='ff14-submersible-workshops-v47', OLD='ff14-submersible-workshops-v3', LEGACY='ff14-submersible-fleet-v2';
+const workshopColors=Object.freeze({
+ blue:Object.freeze(['航海藍','#3268a8']), green:Object.freeze(['森綠','#4f8564']),
+ purple:Object.freeze(['水晶紫','#7755a0']), red:Object.freeze(['酒紅','#9a4c59']),
+ gold:Object.freeze(['金砂','#ad7c2d']), cyan:Object.freeze(['湖水青','#1c97a3']),
+ coral:Object.freeze(['珊瑚橘','#e87950']), pink:Object.freeze(['莓果粉','#dc70a7']),
+ lime:Object.freeze(['嫩芽綠','#91a639']), amber:Object.freeze(['琥珀黃','#dfb343']),
+ lilac:Object.freeze(['薰衣草','#b298e2']), slate:Object.freeze(['岩灰','#697883'])
+});
 const object=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
 const str=(x,f='',n=80)=>typeof x==='string'?x.slice(0,n):f;
 const int=(x,min,max,f)=>Number.isInteger(Number(x))&&Number(x)>=min&&Number(x)<=max?Number(x):f;
 function sanitize(source,index,maps){
  const s=object(source), id=/^[a-zA-Z0-9_-]{1,100}$/.test(s.id||'')?s.id:'workshop-'+index;
- const out={id,name:str(s.name,index===1?'主工房':'工房 '+index,24),note:str(s.note,'',40),color:['blue','green','purple','red','gold'].includes(s.color)?s.color:'blue',flagship:int(s.flagship,0,3,0),activeVoyageShip:int(s.activeVoyageShip,0,3,0),map:maps.some(m=>m.id===s.map)?s.map:'deep',selectedNode:str(s.selectedNode,'',3),opened:{},visited:{},layers:{},ships:[],voyages:[],sailings:[]};
+ const out={id,name:str(s.name,index===1?'主工房':'工房 '+index,24),note:str(s.note,'',40),color:Object.hasOwn(workshopColors,s.color)?s.color:'blue',flagship:int(s.flagship,0,3,0),activeVoyageShip:int(s.activeVoyageShip,0,3,0),map:maps.some(m=>m.id===s.map)?s.map:'deep',selectedNode:str(s.selectedNode,'',3),opened:{},visited:{},layers:{},ships:[],voyages:[],sailings:[]};
  out.slotUnlocked=[true,...[1,2,3].map(i=>s.slotUnlocked?.[i]===true)];out.plannerGoal=['auto','unlock','level','gil','item','manual','explore'].includes(s.plannerGoal)?s.plannerGoal:'auto';out.collectionTarget=str(s.collectionTarget,'',100);out.cadenceHours=int(s.cadenceHours??24,0,168,24);out.plannerHours=[0,24,36,48,72].includes(Number(s.plannerHours))?Number(s.plannerHours):0;
  for(const m of maps){out.opened[m.id]={};for(const n of m.nodes)if(object(object(s.opened)[m.id])[n.code]===true)out.opened[m.id][n.code]=true;}
  for(const m of maps){out.visited[m.id]={};for(const n of m.nodes)if(object(object(s.visited)[m.id])[n.code]===true&&out.opened[m.id][n.code]===true)out.visited[m.id][n.code]=true;}
@@ -42,5 +50,5 @@ function load(storage,maps,fresh){
 }
 function remaining(h,m,now=Date.now()){h=Number(h);m=Number(m);if(!Number.isInteger(h)||h<0||h>10000||!Number.isInteger(m)||m<0||m>59||h*60+m<=0)return null;return now+(h*60+m)*60000;}
 function localTime(value){if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(value))return null;const d=new Date(value);if(!Number.isFinite(+d))return null;const pad=n=>String(n).padStart(2,'0');const back=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());return back===value?+d:null;}
-const api={KEY,OLD,LEGACY,sanitize,load,remaining,localTime};root.SubState=api;if(typeof module!=='undefined')module.exports=api;
+const api={KEY,OLD,LEGACY,workshopColors,sanitize,load,remaining,localTime};root.SubState=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

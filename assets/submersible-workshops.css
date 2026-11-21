@@ -1,0 +1,45 @@
+/* Widen only the fleet column, using the same amount added to the shell. */
+@media (min-width:1151px) {
+  body.voyage-v47 .shell.fleet-layout {
+    --workshop-extra:32px;
+    width:calc(100% - 64px + var(--workshop-extra));
+    max-width:calc(1520px + var(--workshop-extra));
+    grid-template-columns:calc(clamp(175px,13.5vw,218px) + var(--workshop-extra)) minmax(0,1fr);
+  }
+}
+@media (min-width:1151px) and (max-width:1400px) {
+  body.voyage-v47 .shell.fleet-layout {
+    --workshop-extra:16px;
+    width:calc(100% - 40px + var(--workshop-extra));
+  }
+}
+body.voyage-v47 .workshop-tree-row>.tree-workshop {
+  grid-template-columns:auto minmax(0,1fr) max-content;
+  column-gap:5px;
+}
+body.voyage-v47 .workshop-tree-row .workshop-color-dot {
+  width:8px;height:8px;margin-inline-start:3px;border-radius:50%;
+  background:var(--workshop-color);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--theme-ink) 20%,transparent);
+}
+body.voyage-v47 .tree-workshop>.workshop-identity {
+  display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);
+  column-gap:5px;overflow:hidden;
+}
+body.voyage-v47 .workshop-identity>.tree-workshop-name,
+body.voyage-v47 .workshop-identity>.workshop-note {
+  display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+body.voyage-v47 .tree-workshop>.workshop-status {
+  grid-column:3;justify-self:end;overflow:visible;
+}
+body.voyage-v47 .tree-workshop>.workshop-status:empty {display:none}
+body.voyage-v47 .workshop-tree-row>.workshop-settings {flex-shrink:0}
+body.voyage-v47 #workshop-dialog .workshop-color-control {
+  display:flex;align-items:center;gap:8px;min-width:0;
+}
+body.voyage-v47 #workshop-dialog #workshop-color-preview {
+  flex:0 0 16px;height:16px;border-radius:50%;background:var(--workshop-color);
+  border:1px solid var(--theme-line);
+}
+body.voyage-v47 #workshop-dialog #workshop-color {flex:1;min-width:0}

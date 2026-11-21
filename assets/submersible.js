@@ -3,7 +3,8 @@
   const legacyKey = "ff14-submersible-fleet-v2";
   const parts = { "1": "鯊魚", "2": "甲鱟", "3": "鬚鯨", "4": "腔棘魚", "5": "希爾德拉" };
   const goals = { auto: "系統推薦", manual: "手動", unlock: "開圖", level: "練等", gil: "NPC收入", item: "家具收藏" };
-  const colors = { blue: "#3268a8", green: "#4f8564", purple: "#7755a0", red: "#9a4c59", gold: "#ad7c2d" };
+  const colors = window.SubState.workshopColors;
+  const colorKeys = Object.keys(colors);
   const calculator = window.SubVoyageEngine;
   const maxRank = calculator.data.rankCap;
   const px = (code, x, y) => ({ code, x, y });
@@ -66,7 +67,7 @@
       id: index === 1 ? "workshop-1" : "workshop-" + Date.now().toString(36) + "-" + index,
       name: index === 1 ? "主工房" : "工房 " + index,
       note: "",
-      color: ["blue","green","purple","red","gold"][(index - 1) % 5],
+      color: "blue",
       flagship: 0, ships: defaultShips(), map: "deep", opened: {}, visited: {}, selectedNode: "",
       activeVoyageShip: 0, voyages: freshVoyages(), sailings: [null,null,null,null], layers: freshLayers()
     };
@@ -99,7 +100,21 @@
     if (item.ships[index].enabled) return 'R' + item.ships[index].rank + ' · ' + escapeHtml(item.ships[index].build);
     return isSlotUnlocked(item,index) ? '船位已開 · 待登記船隻' : '待探索 ' + ['','J','O','T'][index] + ' 開船位';
   }
-  function colorOf(item) { return colors[item.color] || colors.blue; }
+  function colorOf(item) { return colors[Object.hasOwn(colors,item.color)?item.color:"blue"][1]; }
+  function leastUsedWorkshopColor() {
+    const counts = new Map(colorKeys.map(key => [key,0]));
+    for (const item of state.workshops) {
+      const key = counts.has(item.color) ? item.color : "blue";
+      counts.set(key,counts.get(key)+1);
+    }
+    return colorKeys.reduce((best,key) => counts.get(key)<counts.get(best)?key:best);
+  }
+  const workshopColorInput = $("#workshop-color");
+  workshopColorInput.replaceChildren(...colorKeys.map(key => new Option(colors[key][0],key)));
+  function renderWorkshopColorPreview() {
+    $("#workshop-color-preview").style.setProperty("--workshop-color",colorOf({color:workshopColorInput.value}));
+  }
+  workshopColorInput.addEventListener("change",renderWorkshopColorPreview);
   function clampRank(value) { return Math.max(1, Math.min(maxRank, parseInt(value, 10) || 1)); }
   function cleanBuild(value) { return String(value || "").replace(/[^1-5]/g, "").slice(0, 4).padEnd(4, "1"); }
   function recommendedBuild(rank) { if (rank >= 85) return "3124"; if (rank >= 50) return "1123"; if (rank >= 25) return "3113"; if (rank >= 15) return "1121"; return "1111"; }
@@ -224,7 +239,7 @@
     const contextChanged=contextKey!==visibleFleetContext;
     $("#workshop-tree").innerHTML = '<ul class="workshop-tree-list">' + state.workshops.map(item => {
       const active = item.id === state.selectedId;
-      return '<li class="workshop-tree-branch' + (active ? ' current' : '') + '" style="--workshop-color:' + colorOf(item) + '"><div class="workshop-tree-row"><button class="tree-workshop'+(item.note?' has-account':'')+'" type="button" data-select-workshop="' + escapeHtml(item.id) + '"' + (active ? ' aria-current="true"' : '') + ' title="' + escapeHtml(item.name + (item.note ? '\n' + item.note : '')) + '"><span class="workshop-identity"><span class="tree-workshop-name">' + escapeHtml(item.name) + '</span>' + (item.note ? '<span class="workshop-note">'+escapeHtml(item.note)+'</span>' : '') + '</span>' + workshopStatusTag(item) + '</button><button class="workshop-settings" type="button" data-edit-workshop="'+escapeHtml(item.id)+'" aria-label="設定 '+escapeHtml(item.name)+'" title="工房設定">⚙</button></div></li>';
+      return '<li class="workshop-tree-branch' + (active ? ' current' : '') + '" style="--workshop-color:' + colorOf(item) + '"><div class="workshop-tree-row"><button class="tree-workshop'+(item.note?' has-account':'')+'" type="button" data-select-workshop="' + escapeHtml(item.id) + '"' + (active ? ' aria-current="true"' : '') + ' title="' + escapeHtml(item.name + (item.note ? '\n' + item.note : '')) + '"><i class="workshop-color-dot" aria-hidden="true"></i><span class="workshop-identity"><span class="tree-workshop-name">' + escapeHtml(item.name) + '</span>' + (item.note ? '<span class="workshop-note">'+escapeHtml(item.note)+'</span>' : '') + '</span>' + workshopStatusTag(item) + '</button><button class="workshop-settings" type="button" data-edit-workshop="'+escapeHtml(item.id)+'" aria-label="設定 '+escapeHtml(item.name)+'" title="工房設定">⚙</button></div></li>';
     }).join('') + '</ul>';
     if(contextChanged){
       visibleFleetContext=contextKey;
@@ -317,7 +332,8 @@
     if (!item) return;
     if (!create) selectWorkshop(id);
     $("#workshop-dialog-title").textContent = create ? "新增工房" : item.name + " · 工房設定";
-    $("#workshop-name").value = item.name; $("#workshop-note").value = item.note; $("#workshop-color").value = item.color;
+    $("#workshop-name").value = item.name; $("#workshop-note").value = item.note; workshopColorInput.value = create ? leastUsedWorkshopColor() : item.color;
+    renderWorkshopColorPreview();
     $("#delete-workshop").hidden = create; $("#delete-workshop").disabled = state.workshops.length <= 1;
     $("#delete-workshop").textContent = "刪除工房";
     $("#workshop-dialog-message").textContent = "儲存後才會更新；取消或 Esc 不會儲存修改。";
@@ -375,7 +391,7 @@
     if (!name) { $("#workshop-dialog-message").textContent = "請填寫工房名稱。"; return; }
     let item = creatingWorkshop ? newWorkshop(state.workshops.length+1) : state.workshops.find(w=>w.id===editorWorkshopId);
     if (!item) return;
-    item.name=name;item.note=$("#workshop-note").value.trim();item.color=$("#workshop-color").value;
+    item.name=name;item.note=$("#workshop-note").value.trim();item.color=Object.hasOwn(colors,workshopColorInput.value)?workshopColorInput.value:"blue";
     if(creatingWorkshop)state.workshops.push(item);
     state.selectedId=item.id;
     renderAll();closeDialog("workshop-dialog");
@@ -496,11 +512,6 @@
   function renderVoyageEditor() {
     const item = workshop(); const index = item.activeVoyageShip; const voyage = item.voyages[index];
     renderShipDeck();
-    const map = currentMap(); const select = $("#route-progress-select");
-    const previous = select.value;
-    select.innerHTML = map.nodes.filter(node => nodeState(map, node.code) !== "locked").map(node => '<option value="' + node.code + '">' + node.code + '</option>').join("");
-    select.value = nodeByCode(map, previous) ? previous : (map.nodes[0]?.code || "");
-    select.disabled = !map.nodes.length || map.locked; $("#complete-route").disabled = select.disabled;
     $("#map-feedback").textContent = mapNotice;
     $("#map-feedback").hidden = !mapNotice;
   }
@@ -596,19 +607,6 @@
     $("#reset-map").textContent = "清除本海圖的開圖登記";
     notice(""); renderMap(); save();
   });
-  $("#complete-route").addEventListener("click", () => {
-    const item = workshop(); let map = currentMap(); let node = nodeByCode(map, $("#route-progress-select").value);
-    if (!node || nodeState(map, node.code) === "locked") return;
-    const endpoint = map.name + " " + node.code; const seen = new Set();
-    while (node && !seen.has(map.id + ":" + node.code)) {
-      seen.add(map.id + ":" + node.code);
-      item.opened[map.id] = item.opened[map.id] || {}; item.opened[map.id][node.code] = true;
-      if (!node.parent) break;
-      map = maps.find(m => m.id === node.parent[0]); node = nodeByCode(map, node.parent[1]);
-    }
-    notice(""); renderMap(); save();
-  });
-
   const backupButton=document.createElement('button');backupButton.type='button';backupButton.id='export-local-backup';backupButton.className='tree-overview';backupButton.textContent='匯出本機備份';
   $('#workshop-actions').append(backupButton);
   backupButton.addEventListener('click',()=>{
