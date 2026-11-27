@@ -67,3 +67,7 @@ body.voyage-v47 .upgrade-change-code{font-variant-numeric:tabular-nums;white-spa
 #ship-dialog #ship-input-help{left:0;right:auto}
 }
 body.voyage-v47 .upgrade-builds strong>span{font-size:inherit;font-weight:inherit;line-height:inherit;color:inherit;letter-spacing:inherit}
+
+#ship-dialog #ship-crafting-link:not([hidden]){display:inline-flex;align-items:center;min-height:34px;padding:3px 9px;border:1px solid var(--theme-line);border-radius:7px;color:var(--theme-accent);text-decoration:none;font-size:14px;white-space:nowrap}
+#ship-dialog #ship-crafting-link:hover{background:var(--theme-surface);text-decoration:underline}
+#ship-dialog #ship-crafting-link:focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}

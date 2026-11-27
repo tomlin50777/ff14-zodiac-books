@@ -78,10 +78,10 @@
   const priorities = {
     unlock:['unlocks','xp','salvagePoints'],level:['xp','unlocks','salvagePoints'],
     gil:['expectedSalvageGil','unlocks','xp'],auto:['priorityVisits','unlocks','xp','salvagePoints'],
-    collection:['collectionVisits'],explore:['unlocks','xp']
+    collection:['collectionVisits'],salvage:['collectionVisits'],explore:['unlocks','xp']
   };
   const cycle=r=>r.effectiveSeconds||r.seconds;
-  const objectiveLabels={unlock:'可爭取發現的不同地點數（非機率）',level:'基礎經驗（不含隨機加成）',gil:'成熟資格 NPC 飾物社群毛均值（已含二次探索）',auto:'主線前置拜訪數，再比較全趟可發現地點與基礎經驗',collection:'合格來源拜訪數（代理指標，非掉率或期望件數）',explore:'同時拜訪所有指定地點，再比較可發現地點數與基礎經驗'};
+  const objectiveLabels={unlock:'可爭取發現的不同地點數（非機率）',level:'基礎經驗（不含隨機加成）',gil:'成熟資格 NPC 飾物社群毛均值（已含二次探索）',auto:'主線前置拜訪數，再比較全趟可發現地點與基礎經驗',collection:'合格來源拜訪數（代理指標，非掉率或期望件數）',salvage:'目標航點數與航時（不是掉率）',explore:'同時拜訪所有指定地點，再比較可發現地點數與基礎經驗'};
   const number=(r,k)=>Number.isFinite(r[k])?r[k]:0;
   function efficiencyScore(route,mode) {
     const primary=(priorities[mode]||priorities.unlock)[0];
@@ -92,18 +92,18 @@
     // With mandatory destinations, time means the actual fastest feasible trip,
     // not the fastest trip among those with the greatest reward. Legacy modes
     // without mandatory stops retain their original ranking semantics.
-    if(strategy==='time'&&(mode==='explore'||a.requiredStopCount>0||b.requiredStopCount>0)&&a.seconds!==b.seconds)return a.seconds-b.seconds;
+    if(strategy==='time'&&(mode==='explore'||mode==='salvage'||a.requiredStopCount>0||b.requiredStopCount>0)&&a.seconds!==b.seconds)return a.seconds-b.seconds;
     if(strategy==='efficiency') {
       for(const field of (mode==='auto'?['priorityVisits','unlocks']: [order[0]])){
         const delta=number(b,field)/cycle(b)-number(a,field)/cycle(a);if(Math.abs(delta)>1e-12)return delta;
       }
-      if(mode==='collection')return cycle(a)-cycle(b)||a.seconds-b.seconds||a.range-b.range||a.fuel-b.fuel;
+      if(mode==='collection'||mode==='salvage')return cycle(a)-cycle(b)||a.seconds-b.seconds||a.range-b.range||a.fuel-b.fuel;
       const xpRate=b.xp/cycle(b)-a.xp/cycle(a);if(Math.abs(xpRate)>1e-12)return xpRate;
       return a.seconds-b.seconds||a.range-b.range||a.fuel-b.fuel;
     }
     for(let i=0;i<order.length;i++){
       const delta=number(b,order[i])-number(a,order[i]);if(delta)return delta;
-      if(i===0&&mode==='collection')return cycle(a)-cycle(b)||a.seconds-b.seconds||a.range-b.range||a.fuel-b.fuel;
+      if(i===0&&(mode==='collection'||mode==='salvage'))return cycle(a)-cycle(b)||a.seconds-b.seconds||a.range-b.range||a.fuel-b.fuel;
       // v46 semantics: time minimizes sailing time only after equal primary outcome.
       if(i===0&&strategy==='time'&&a.seconds!==b.seconds)return a.seconds-b.seconds;
     }
@@ -148,7 +148,7 @@
     const reasons=[];
     if(rangeBlocked)reasons.push('所有指定地點至少需要航程 '+minRange+'，超過此船上限 '+ability.range+'（差 '+(minRange-ability.range)+'）。');
     if(timeBlocked)reasons.push('所有指定地點最短航時為 '+minSeconds+' 秒，超過時間上限 '+maxSeconds+' 秒。');
-    if(!reasons.length)reasons.push(monotone&&!jointlyFeasible?'航程與時間上限分別可能滿足，但沒有同時符合兩者的指定地點拜訪順序。':'目前航程、時間、最多 5 點'+(mode==='collection'?'與合格收藏來源':'與目標資格')+'的組合限制內，沒有可同時拜訪全部指定地點的航線。');
+    if(!reasons.length)reasons.push(monotone&&!jointlyFeasible?'航程與時間上限分別可能滿足，但沒有同時符合兩者的指定地點拜訪順序。':'目前航程、時間、最多 5 點'+((mode==='collection'||mode==='salvage')?'與符合本次條件的打撈來源':'與目標資格')+'的組合限制內，沒有可同時拜訪全部指定地點的航線。');
     return {reason:rangeBlocked&&timeBlocked?'range_and_time':rangeBlocked?'range':timeBlocked?'time':'combined',minimumRequiredRange:minRange,minimumRequiredSeconds:minSeconds,rangeLimit:ability.range,secondsLimit:Number.isFinite(maxSeconds)?maxSeconds:null,requiredOnlyFeasible:jointlyFeasible,errors:reasons};
   }
   async function recommend(ship,opened,targets,options={}) {
@@ -181,7 +181,7 @@
       if(evidenceErrors.length)return {routes:[],alternatives:[],errors:evidenceErrors,warnings:[salvageEvidence.note],checked:0,requiredStops,diagnostics:{reason:'npc_evidence'}};
     }
     const priorityStops=Array.isArray(options.priorityStops)?options.priorityStops.filter(x=>x&&typeof x.map==='string'&&typeof x.code==='string'):[];
-    const sources=Array.isArray(options.collectionSources)?options.collectionSources.filter(x=>x&&typeof x.map==='string'&&typeof x.code==='string'&&x.regionConfirmed===true&&Number.isFinite(x.surveillance)&&x.surveillance>=0&&(x.rank==null||Number.isInteger(x.rank)&&x.rank>=1&&x.rank<=data.rankCap)):[];
+    const sources=Array.isArray(options.collectionSources)?options.collectionSources.filter(x=>x&&typeof x.map==='string'&&typeof x.code==='string'&&(mode==='salvage'?x.reported===true&&(x.surveillance===null||Number.isFinite(x.surveillance)&&x.surveillance>=0):x.regionConfirmed===true&&Number.isFinite(x.surveillance)&&x.surveillance>=0)&&(x.rank==null||Number.isInteger(x.rank)&&x.rank>=1&&x.rank<=data.rankCap)):[];
     const limit=Math.max(1,Math.min(6,Number.isInteger(options.limit)?options.limit:3));
     const signature=JSON.stringify([ship,opened,targets,mode,strategy,hours,mapIds,cadenceHours,priorityStops,sources,limit,requiredStops]);
     if(cache.has(signature))return structuredCloneSafe(cache.get(signature));
@@ -206,9 +206,9 @@
       if(!count)continue;
       const requiredMask=eligible.reduce((mask,n,i)=>requiredStops.some(x=>x.map===mapId&&x.code===n.code)?mask|(1<<i):mask,0);
       const earns=eligible.map(n=>qualifies(n)?known(n).mean:null);
-      const collects=eligible.map(n=>sources.some(x=>x.map===mapId&&x.code===n.code&&(x.rank==null||ship.rank>=Math.max(n.rank,x.rank))&&ability.surveillance>=x.surveillance&&(x.retrievalThreshold==null||Number.isFinite(x.retrievalThreshold)&&ability.retrieval>=x.retrievalThreshold))?1:0);
+      const collects=eligible.map(n=>sources.some(x=>x.map===mapId&&x.code===n.code&&(x.rank==null||ship.rank>=Math.max(n.rank,x.rank))&&(mode==='salvage'&&x.surveillance===null||ability.surveillance>=x.surveillance)&&(x.retrievalThreshold==null||Number.isFinite(x.retrievalThreshold)&&ability.retrieval>=x.retrievalThreshold))?1:0);
       for(let i=0;i<count;i++)if(collects[i])coverage.collection.push({map:mapId,code:eligible[i].code});
-      if(mode==='collection'&&!collects.some(Boolean))continue;
+      if((mode==='collection'||mode==='salvage')&&!collects.some(Boolean))continue;
       const priority=eligible.map(n=>Number(priorityStops.some(x=>x.map===mapId&&x.code===n.code)));
       const legs=Array.from({length:count+1},(_,i)=>eligible.map(n=>leg(i===count?map.start:eligible[i].xyz,n,ability.speed)));
       const opens=eligible.map(n=>{const list=own(targets,mapId)&&own(targets[mapId],n.code)?targets[mapId][n.code]:[];return [...new Set(Array.isArray(list)?list.filter(x=>typeof x==='string'):[])];});
@@ -237,7 +237,7 @@
         if(improvesOrder)bestSetOrder.set(mask,[seconds,range]);
         if(improvesOrder){
         const route={map:mapId,mask,range,seconds,effectiveSeconds:effectiveCycle(seconds,cadenceHours),xp,fuel,unlocks,salvagePoints,knownSalvageGil,unknownSalvageStops,expectedSalvageGil:unknownSalvageStops?null:knownSalvageGil,collectionVisits,priorityVisits,requiredStopCount:requiredStops.length,requiredStops,xpRate:xp/seconds*3600};
-        if(mode!=='collection'||collectionVisits>0){
+        if((mode!=='collection'&&mode!=='salvage')||collectionVisits>0){
           const qualifiesTop=top.length<limit||compareRoutes(route,top[top.length-1],mode,strategy)<0;
           const improves=Object.keys(leaders).filter(k=>!leaders[k]||compareRoutes(route,leaders[k],mode,k)<0);
           if(qualifiesTop||improves.length){
@@ -253,7 +253,7 @@
       }
     }
     if(cancelled())return cancelledResult(checked);
-    const decorate=(r,chosenStrategy)=>({...r,ranking:{mode,strategy:chosenStrategy,objective:objectiveLabels[mode],primary:r[priorities[mode][0]],timeMeaning:requiredStops.length?'滿足全部指定地點後，優先最短實際航時':'同主成果時才優先較短航時',collectionProxy:mode==='collection'},tradeoffs:top[0]?{xp:r.xp-top[0].xp,unlocks:r.unlocks-top[0].unlocks,seconds:r.seconds-top[0].seconds,effectiveSeconds:r.effectiveSeconds-top[0].effectiveSeconds,collectionVisits:r.collectionVisits-top[0].collectionVisits,priorityVisits:r.priorityVisits-top[0].priorityVisits,expectedSalvageGil:r.expectedSalvageGil!==null&&top[0].expectedSalvageGil!==null?r.expectedSalvageGil-top[0].expectedSalvageGil:null}:null,explanation:[objectiveLabels[mode]+'：'+r[priorities[mode][0]],...(requiredStops.length?['全部必訪：'+requiredStops.map(x=>x.code).join('、')+'；不代表保證開圖或掉落']:[]),'可爭取 '+r.unlocks+' 個不同地點；基礎經驗 '+r.xp,'航時 '+r.seconds+' 秒；作息有效週期 '+r.effectiveSeconds+' 秒',mode==='collection'?(requiredStops.length&&chosenStrategy==='time'?'來源訪問數不代表物品掉率；滿足必訪與來源資格後優先最短航時':'來源訪問數不代表物品掉率；同效果優先省時'):mode==='gil'?salvageEvidence.note:'開圖不保證成功；不自動更新遊戲進度']});
+    const decorate=(r,chosenStrategy)=>({...r,ranking:{mode,strategy:chosenStrategy,objective:objectiveLabels[mode],primary:r[priorities[mode][0]],timeMeaning:mode==='salvage'?'優先最短實際航時':requiredStops.length?'滿足全部指定地點後，優先最短實際航時':'同主成果時才優先較短航時',collectionProxy:mode==='collection'||mode==='salvage'},tradeoffs:top[0]?{xp:r.xp-top[0].xp,unlocks:r.unlocks-top[0].unlocks,seconds:r.seconds-top[0].seconds,effectiveSeconds:r.effectiveSeconds-top[0].effectiveSeconds,collectionVisits:r.collectionVisits-top[0].collectionVisits,priorityVisits:r.priorityVisits-top[0].priorityVisits,expectedSalvageGil:r.expectedSalvageGil!==null&&top[0].expectedSalvageGil!==null?r.expectedSalvageGil-top[0].expectedSalvageGil:null}:null,explanation:[objectiveLabels[mode]+'：'+r[priorities[mode][0]],...(requiredStops.length?['全部必訪：'+requiredStops.map(x=>x.code).join('、')+'；不代表保證開圖或掉落']:[]),'可爭取 '+r.unlocks+' 個不同地點；基礎經驗 '+r.xp,'航時 '+r.seconds+' 秒；作息有效週期 '+r.effectiveSeconds+' 秒',mode==='collection'?(requiredStops.length&&chosenStrategy==='time'?'來源訪問數不代表物品掉率；滿足必訪與來源資格後優先最短航時':'來源訪問數不代表物品掉率；同效果優先省時'):mode==='gil'?salvageEvidence.note:'開圖不保證成功；不自動更新遊戲進度']});
     const routes=top.map(r=>decorate(r,strategy)),seen=new Set(routes.map(r=>r.map+':'+r.mask)),alternatives=[];
     for(const [k,r] of Object.entries(leaders))if(r&&!seen.has(r.map+':'+r.mask)){alternatives.push(decorate(r,k));seen.add(r.map+':'+r.mask);}
     const warnings=[];

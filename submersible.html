@@ -22,19 +22,22 @@
 
   <script src="assets/theme.js?v=51" defer></script>
   <script src="assets/submersible-data.js?v=97" defer></script>
-  <script src="assets/submersible-engine.js?v=97" defer></script>
-  <script src="assets/submersible-state.js?v=98" defer></script>
+  <script src="assets/submersible-engine.js?v=102" defer></script>
+  <script src="assets/submersible-state.js?v=102" defer></script>
   <script src="assets/submersible-parts.js?v=94" defer></script>
-  <script src="assets/submersible.js?v=99" defer></script>
+  <script src="assets/submersible.js?v=103" defer></script>
   <script src="assets/submersible-collection.js?v=97" defer></script>
   <script src="assets/submersible-explored.js?v=99" defer></script>
   <script src="assets/submersible-logbook.js?v=97" defer></script>
   <script src="assets/submersible-map-ui.js?v=97" defer></script>
-  <script src="assets/submersible-planner.js?v=99" defer></script>
+  <script src="assets/submersible-salvage-data.js?v=102" defer></script>
+  <script src="assets/submersible-salvage-model.js?v=102" defer></script>
+  <script src="assets/submersible-salvage-picker.js?v=103" defer></script>
+  <script src="assets/submersible-planner.js?v=102" defer></script>
   <script src="assets/submersible-node-ui.js?v=99" defer></script>
   <link rel="stylesheet" href="assets/site-navigation.css?v=51">
   <script src="assets/site-navigation.js?v=50" defer></script>
-  <link rel="stylesheet" href="assets/submersible-workspace.css?v=100">
+  <link rel="stylesheet" href="assets/submersible-workspace.css?v=103">
 
 
 
@@ -57,11 +60,12 @@
 
 
 
-  <link rel="stylesheet" href="assets/submersible-editor.css?v=100">
+  <link rel="stylesheet" href="assets/submersible-editor.css?v=101">
   <link rel="stylesheet" href="assets/submersible-tour.css?v=100">
   <script src="assets/submersible-tour-v95.js" defer></script>
   <link rel="stylesheet" href="assets/submersible-progress.css?v=100">
   <link rel="stylesheet" href="assets/submersible-workshops.css?v=100">
+  <link rel="stylesheet" href="assets/submersible-salvage.css?v=103">
 </head>
 <body class="page-book-submersible submersible-page fleet-tree-page voyage-v47">
   <header class="site-header shared-site-header">
@@ -79,7 +83,7 @@
   <main>
     <noscript><p class="shell">航海室需要啟用 JavaScript 才能讀取本機艦隊與計算；你的原有資料不會因此被更改。</p></noscript>
 
-    <nav class="sub-book-nav section-nav" aria-label="潛水艇攻略分頁"><div class="shell section-nav-inner"><h1 class="workspace-title">艦隊航海室</h1><a class="section-link active" aria-current="page" href="submersible.html">⚓ 艦隊航海室<small>多工房、四船與海圖</small></a><a class="section-link" href="submersible-manual.html">▤ 潛航手冊<small>零件、能力與收益</small></a><span class="workspace-version">台服 7.3｜潛艇 7.3 · R135</span></div></nav>
+    <nav class="sub-book-nav section-nav salvage-section-nav" aria-label="潛水艇攻略分頁"><div class="shell section-nav-inner"><h1 class="workspace-title">艦隊航海室</h1><a class="section-link active" aria-current="page" href="submersible.html">⚓ 艦隊航海室</a><a class="section-link" href="submersible-crafting.html">零件製作</a><a class="section-link" href="submersible-salvage.html">打撈資料室</a><a class="section-link" href="submersible-manual.html">▤ 潛航手冊</a><span class="workspace-version">台服 7.3｜潛艇 7.3 · R135</span></div></nav>
 
     <div class="shell sub-content fleet-layout">
 
@@ -114,7 +118,8 @@
 <header class="panel-heading"><span class="eyebrow">01 / NEXT VOYAGE</span><h2 id="route-planner-title">下一趟，往哪裡？</h2></header>
 <p id="planner-ship-summary" class="muted" hidden></p>
 
-<label class="field-label planner-purpose">目的<select id="planner-mode"><option value="auto">系統推薦</option><option value="unlock">開船位／開圖</option><option value="level">練等</option><option value="gil">NPC 飾物收入</option><option value="item">家具收藏</option><option value="explore">指定地點探索</option><option value="manual">手動排航線</option></select></label>
+<label class="field-label planner-purpose">目的<select id="planner-mode"><option value="auto">系統推薦</option><option value="unlock">開船位／開圖</option><option value="level">練等</option><option value="gil">NPC 飾物收入</option><option value="salvage">指定道具</option><option value="item">家具收藏</option><option value="explore">指定地點探索</option><option value="manual">手動排航線</option></select></label>
+<div id="salvage-target-row" hidden><span id="salvage-target-name"></span><button type="button" id="change-salvage-target" aria-haspopup="dialog">更換</button></div>
 <div id="next-step"><strong id="next-step-title" aria-live="polite">讀取艦隊資料中…</strong><div class="recommendation-info"><button id="recommendation-info-toggle" type="button" aria-label="查看推薦說明" aria-expanded="false" aria-controls="recommendation-info-panel">i</button><div id="recommendation-info-panel" role="region" aria-label="推薦說明" hidden><p id="next-step-copy"></p><details id="next-step-details" hidden><summary>查看各船缺項與來源限制</summary><ul id="next-step-detail-list"></ul></details><div id="candidate-calculation-details"></div></div></div></div>
 <div id="collection-browser" hidden><label class="field-label">收藏目標<select id="collection-target"></select></label><details class="collection-search-tools"><summary>搜尋／篩選其他家具</summary><label class="field-label">找家具（英文名或用途）<input id="collection-search" type="search" placeholder="例如 Ice Box、地毯"></label><label class="field-label">取得方式<select id="collection-kind"><option value="all">全部家具</option><option value="finished">成品直掉</option><option value="material">素材再製作</option></select></label><p id="collection-results-status" class="muted"></p></details><details class="collection-provenance"><summary>取得方式、配方與來源</summary><div id="collection-description"></div></details><details class="collection-build-panel"><summary>配裝不足？試算最少換件</summary><p>只用目前船等級、已開且版本可用的來源試算；不假設你持有任何替換部件。</p><button id="suggest-collection-build" type="button">計算這艘船的配裝參考</button><div id="collection-build-results"></div></details></div>
 
@@ -195,7 +200,7 @@
       <div class="ship-basics">
         <label class="dialog-check"><input id="ship-enabled" type="checkbox">啟用此船</label>
         <label for="ship-rank">等級 <input id="ship-rank" type="number" min="1" max="135" required></label>
-        <label for="ship-goal">目前目標 <select id="ship-goal"><option value="auto">系統推薦</option><option value="unlock">開船位／開圖</option><option value="level">練等</option><option value="gil">NPC 飾物收入</option><option value="item">家具收藏</option><option value="explore">指定地點探索</option><option value="manual">手動排航線</option></select></label>
+        <label for="ship-goal">目前目標 <select id="ship-goal"><option value="salvage" disabled>指定道具</option><option value="auto">系統推薦</option><option value="unlock">開船位／開圖</option><option value="level">練等</option><option value="gil">NPC 飾物收入</option><option value="item">家具收藏</option><option value="explore">指定地點探索</option><option value="manual">手動排航線</option></select></label>
       </div>
       <section class="ship-parts-editor" aria-labelledby="ship-parts-heading">
         <div class="ship-parts-heading"><h3 id="ship-parts-heading">零件配置</h3><div class="ship-quick-group">
@@ -208,7 +213,7 @@
           </div>
           <label for="ship-build">快速輸入</label><input id="ship-build" type="text" maxlength="120" autocomplete="off" spellcheck="false" required aria-describedby="ship-build-feedback" placeholder="例：3113 ／ WSSW">
         </div></div>
-        <section class="ship-recommend-row" aria-label="推薦配裝"><span>目前配裝 <strong id="ship-current-build"></strong></span><span aria-hidden="true">→</span><span>推薦配裝 <strong id="ship-reference-build"></strong></span><button id="ship-recommend" type="button">試填推薦配裝</button><span id="ship-recommend-diff"></span></section>
+        <section class="ship-recommend-row" aria-label="推薦配裝"><span>目前配裝 <strong id="ship-current-build"></strong></span><span aria-hidden="true">→</span><span>推薦配裝 <strong id="ship-reference-build"></strong></span><button id="ship-recommend" type="button">試填推薦配裝</button><span id="ship-recommend-diff"></span><a id="ship-crafting-link" hidden></a></section>
         <div class="ship-parts-grid">
           <div class="ship-part-column"><div class="ship-part-heading"><label for="ship-part-0">船體</label><label class="ship-mod-check"><input id="ship-modified-0" type="checkbox" aria-label="船體改">改</label></div><select id="ship-part-0" required aria-label="船體零件" aria-describedby="ship-build-feedback"></select></div>
           <div class="ship-part-column"><div class="ship-part-heading"><label for="ship-part-1">船尾</label><label class="ship-mod-check"><input id="ship-modified-1" type="checkbox" aria-label="船尾改">改</label></div><select id="ship-part-1" required aria-label="船尾零件" aria-describedby="ship-build-feedback"></select></div>

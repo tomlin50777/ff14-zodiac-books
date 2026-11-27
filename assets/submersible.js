@@ -2,7 +2,7 @@
   const key = window.SubState.KEY;
   const legacyKey = "ff14-submersible-fleet-v2";
   const parts = { "1": "鯊魚", "2": "甲鱟", "3": "鬚鯨", "4": "腔棘魚", "5": "希爾德拉" };
-  const goals = { auto: "系統推薦", manual: "手動", unlock: "開圖", level: "練等", gil: "NPC收入", item: "家具收藏" };
+  const goals = { auto: "系統推薦", manual: "手動", unlock: "開圖", level: "練等", gil: "NPC收入", item: "家具收藏", salvage: "指定道具" };
   const colors = window.SubState.workshopColors;
   const colorKeys = Object.keys(colors);
   const calculator = window.SubVoyageEngine;
@@ -170,12 +170,12 @@
     const status=shipStatus(item,index);
     return '<small class="ship-status status-' + status.kind + '" data-ship-status="' + index + '" data-owner="' + escapeHtml(item.id) + '" title="' + escapeHtml(status.detail) + '">' + status.label + '</small>';
   }
-  // Show one actionable workshop status, with no claim for incomplete fleets.
+  // Unregistered or locked slots do not count as boats.
   function workshopStatus(item, now = Date.now()) {
-    const statuses=item.ships.map((ship,index)=>shipStatus(item,index,now).kind);
+    const statuses=item.ships.flatMap((ship,index)=>ship.enabled||item.sailings?.[index]?[shipStatus(item,index,now).kind]:[]);
     const status=statuses.includes('due') ? {kind:'due',label:'可收船'}
       : statuses.includes('ready') ? {kind:'ready',label:'有船可派遣'}
-      : statuses.length===4 && statuses.every(kind=>kind==='sailing') ? {kind:'sailing',label:'皆在航行中'} : null;
+      : statuses.length>0 && statuses.every(kind=>kind==='sailing') ? {kind:'sailing',label:'皆在航行中'} : null;
     return status ? '<span class="status-'+status.kind+'">'+status.label+'</span>' : '';
   }
   function workshopStatusTag(item) {
@@ -364,6 +364,24 @@
     const changes=draft.valid?window.SubParts.slots.filter((slot,i)=>draft.build[i]!==reference[i]||modified[i]):[];
     $("#ship-recommend-diff").textContent=!draft.valid?"":changes.length?changes.join("、")+"需要更換":"已符合推薦配裝";
     $("#ship-recommend").disabled=draft.valid&&!changes.length;
+    // Manufacturing is a read-only comparison with the installed parts, not the draft.
+    const installed = state.workshops.find(w => w.id === editorWorkshopId)?.ships[editorShipIndex];
+    const installedBuild = window.SubParts.parse(installed?.build);
+    const craftLink = $("#ship-crafting-link");
+    const needed = installedBuild.valid
+      ? [...reference].map((part, i) => installedBuild.build[i] !== part || installed.modified?.[i] === true ? part : "0").join("")
+      : "0000";
+    const neededCount = [...needed].filter(part => part !== "0").length;
+    craftLink.hidden = !neededCount;
+    if (neededCount) {
+      craftLink.href = "submersible-crafting.html?parts=" + needed + "&modified=0000";
+      craftLink.textContent = "查看製作 · " + needed + "（" + neededCount + " 件）";
+      craftLink.setAttribute("aria-label", "查看製作，需更換 " + neededCount + " 件：" + needed);
+    } else {
+      craftLink.removeAttribute("href");
+      craftLink.removeAttribute("aria-label");
+      craftLink.textContent = "";
+    }
     if (!draft.valid) { $("#ship-stats-preview").textContent = "請完成有效配裝"; $("#ship-dialog-message").textContent = ""; return; }
     const ability=calculator.stats({rank:Number($("#ship-rank").value),build:draft.build,modified});
     const values=[["探查",ability.surveillance],["收集",ability.retrieval],["速度",ability.speed],["航程",ability.range],["運氣",ability.favor],["容量",ability.cost+" / "+ability.capacity]];

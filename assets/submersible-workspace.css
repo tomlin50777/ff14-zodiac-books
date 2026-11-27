@@ -1423,3 +1423,9 @@ body.voyage-v47 .upgrade-preparation li+li{border-top:1px solid var(--theme-line
 body.voyage-v47 .upgrade-preparation li strong{font-weight:600}
 body.voyage-v47 .upgrade-preparation .upgrade-current{color:var(--theme-muted);font-size:13px}
 body.voyage-v47 .upgrade-preparation .upgrade-target{color:var(--theme-ink);font-weight:600;overflow-wrap:anywhere}
+
+/* The status and gear keep their space; only the identity text can shrink. */
+body.voyage-v47 .tree-workshop>.workshop-identity{overflow:hidden;gap:5px}
+body.voyage-v47 .workshop-identity>.tree-workshop-name,
+body.voyage-v47 .workshop-identity>.workshop-note{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+body.voyage-v47 .tree-workshop>.workshop-status{min-width:max-content}

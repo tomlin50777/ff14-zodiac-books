@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>零件製作｜FF14 小炮百科</title>
+  <link rel="stylesheet" href="assets/encyclopedia.css">
+  <link rel="stylesheet" href="assets/submersible.css">
+  <link rel="stylesheet" href="assets/themes.css">
+  <script src="assets/theme.js?v=51" defer></script>
+  <link rel="stylesheet" href="assets/site-navigation.css?v=51">
+  <script src="assets/site-navigation.js?v=50" defer></script>
+  <script src="assets/submarine-crafting-data.js?v=101" defer></script>
+  <script src="assets/submarine-material-locations.js?v=110" defer></script>
+  <script src="assets/submersible-crafting-engine.js?v=103" defer></script>
+  <script src="assets/submersible-crafting.js?v=118" defer></script>
+  <link rel="stylesheet" href="assets/submersible-salvage.css?v=103">
+  <link rel="stylesheet" href="assets/submersible-compact.css?v=105">
+  <link rel="stylesheet" href="assets/submersible-crafting.css?v=118">
+</head>
+<body class="page-book-submersible submersible-page sub-crafting-page">
+  <header class="site-header shared-site-header">
+    <nav class="shell nav site-primary-nav" aria-label="全站導覽">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">✦</span><span class="brand-copy"><b>FF14 小炮百科</b><span>PLAYER GUIDE ARCHIVE</span></span></a>
+      <div class="nav-links">
+        <a class="nav-link" href="index.html">百科首頁</a>
+        <a class="nav-link" href="zodiac.html">古武攻略</a>
+        <a class="nav-link" href="gold-saucer.html">金碟遊樂場</a>
+        <a class="nav-link active" href="submersible.html" aria-current="page">潛水艇</a>
+      </div>
+    </nav>
+  </header>
+    <nav class="sub-book-nav section-nav salvage-section-nav" aria-label="潛水艇攻略分頁"><div class="shell section-nav-inner"><a class="section-link" href="submersible.html">⚓ 艦隊航海室</a><a class="section-link active" aria-current="page" href="submersible-crafting.html">零件製作</a><a class="section-link" href="submersible-salvage.html">打撈資料室</a><a class="section-link" href="submersible-manual.html">▤ 潛航手冊</a></div></nav>
+  <main>
+    <div class="shell sub-manual-layout sub-craft-layout sub-single-content compact-crafting">
+      <div class="sub-manual-main sub-craft-main">
+        <section class="craft-selection" aria-labelledby="craft-selector-title">
+          <div class="craft-selector-heading">
+            <h1 id="craft-selector-title"><svg aria-hidden="true" focusable="false" viewBox="0 0 28 26" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h3l4-3h11l3 3-3 3H11l-4-3m7-3V7h5v3m-3-3V5h5m-9 8h2m3 0h2m3 0h2M3 9v8"/></svg>配件</h1>
+            <span id="craft-plan-count" aria-live="polite"></span>
+            <span id="craft-prefill" hidden></span>
+            <button id="craft-matrix-toggle" class="craft-matrix-toggle" type="button" aria-expanded="false" aria-controls="craft-add-0 craft-add-1 craft-add-2 craft-add-3" hidden>＋新增配件</button>
+          </div>
+          <template id="craft-slot-glyphs">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 48 26" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h30a6 6 0 0 1 0 12H11a6 6 0 0 1 0-12zM15 8v12m13-12v12M3 14h43" stroke-dasharray="0"/><circle cx="21.5" cy="14" r="2"/><path d="M12 5h23m-23-1v2m23-2v2" opacity=".6"/></svg>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 48 26" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10h14l9 3-9 4H16m5-7 5-5 8 6m-13 6 5 5 8-6M15 14H7m1-1-4-6m4 8-4 6m4-16v18m32-9h5"/><circle cx="12" cy="14" r="2.5"/></svg>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 48 26" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8h13c8 0 15 2 20 6-5 5-12 7-20 7H8zm5 0v13m13-12v11M5 14h40" /><path d="M17 5h15m-15-1v2m15-2v2" opacity=".6"/></svg>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 48 26" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19h37m-31 0 6-7h13l6 7m-15-7V6h9m-4 0V3m4 3h3m-13 9h2m4 0h2M8 22h32"/></svg>
+          </template>
+          <div id="craft-parts" class="craft-picker-grid"></div>
+          <div id="craft-unsupported" class="sub-craft-unsupported" hidden></div>
+          <span id="craft-storage-warning" role="status" hidden>無法儲存登記。</span>
+        </section>
+        <div id="craft-unavailable" class="compact-warning" hidden></div>
+        <section aria-label="缺料清單">
+          <div class="compact-caption craft-list-controls">
+            <strong class="craft-list-title">備料清單</strong>
+            <div class="compact-switch" role="group" aria-label="清單篩選">
+              <button id="craft-show-needed" type="button" aria-pressed="true" class="compact-btn">只看缺料</button>
+              <button id="craft-show-all" type="button" aria-pressed="false" class="compact-btn">全部</button>
+            </div>
+            <nav class="craft-jump" aria-label="跳到缺料分組"><a href="#craft-lane-handins">工房素材</a><a href="#craft-lane-intermediates">半成品</a><a href="#craft-lane-materials">基礎素材</a></nav>
+            <button type="button" id="craft-undo" class="compact-text" hidden>復原備齊</button>
+          </div>
+          <p id="craft-empty" hidden></p>
+          <span id="craft-copy-status" class="craft-visually-hidden" role="status" aria-atomic="true"></span>
+          <div class="craft-lanes" id="craft-stock-table" hidden>
+            <section class="craft-lane" id="craft-lane-handins" aria-labelledby="craft-heading-handins">
+              <h2 id="craft-heading-handins" tabindex="-1">工房素材<span></span></h2>
+              <table class="craft-ledger craft-base-ledger craft-recipe-ledger"><colgroup><col><col><col><col><col></colgroup>
+                <thead><tr><th scope="col">品名</th><th scope="col">持有</th><th scope="col">需求</th><th scope="col">還缺</th><th scope="col">備齊</th></tr></thead>
+                <tbody id="craft-handins"></tbody>
+              </table>
+              <details class="sub-craft-detail craft-turnin"><summary>各階段明細</summary><div id="craft-phases"></div></details>
+            </section>
+            <section class="craft-lane" id="craft-lane-intermediates" aria-labelledby="craft-heading-intermediates">
+              <h2 id="craft-heading-intermediates" tabindex="-1">半成品<span></span></h2>
+              <table class="craft-ledger craft-base-ledger craft-recipe-ledger"><colgroup><col><col><col><col><col></colgroup>
+                <thead><tr><th scope="col">品名</th><th scope="col">持有</th><th scope="col">需求</th><th scope="col">還缺</th><th scope="col">備齊</th></tr></thead>
+                <tbody id="craft-intermediates"></tbody>
+              </table>
+            </section>
+            <section class="craft-lane" id="craft-lane-materials" aria-labelledby="craft-heading-materials">
+              <h2 id="craft-heading-materials" tabindex="-1">基礎素材<span></span></h2>
+              <table class="craft-ledger craft-base-ledger" role="table"><colgroup><col><col><col><col><col><col></colgroup>
+                <thead role="rowgroup"><tr role="row"><th scope="col">品名</th><th class="craft-base-acquire" scope="col">取得方式</th><th scope="col">持有</th><th scope="col">需求</th><th scope="col">還缺</th><th scope="col">備齊</th></tr></thead>
+                <tbody role="rowgroup" id="craft-materials"></tbody>
+              </table>
+            </section>
+          </div>
+        </section>
+        <section class="page-sources" aria-labelledby="craft-sources-title">
+          <div class="page-sources-head"><h2 id="craft-sources-title">資料來源與素材說明</h2><span>最後查核：2026-11-27</span></div>
+          <ul id="craft-credits"></ul>
+          <p class="page-sources-note">繳交量為配方基準；工房若降低需求，依遊戲內剩餘繳交量為準。</p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <dialog class="craft-location" id="craft-location" aria-labelledby="craft-location-title">
+    <div class="craft-location-head">
+      <div><h2 id="craft-location-title"></h2><p id="craft-location-zone"></p></div>
+      <button id="craft-location-close" type="button" aria-label="關閉地點" autofocus>×</button>
+    </div>
+    <div id="craft-location-body"></div>
+  </dialog>
+  <footer class="site-footer"><div class="shell">非官方玩家攻略工具；FINAL FANTASY XIV 相關權利屬 SQUARE ENIX CO., LTD.。</div></footer>
+</body>
+</html>

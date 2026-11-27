@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>打撈資料室｜FF14 小炮百科</title>
+<link rel="stylesheet" href="assets/encyclopedia.css">
+<link rel="stylesheet" href="assets/submersible.css">
+<link rel="stylesheet" href="assets/themes.css">
+<link rel="stylesheet" href="assets/site-navigation.css?v=51">
+<link rel="stylesheet" href="assets/submersible-salvage.css?v=103">
+<script src="assets/theme.js?v=51" defer></script>
+<script src="assets/site-navigation.js?v=50" defer></script>
+<script src="assets/submersible-data.js?v=97" defer></script>
+<script src="assets/submersible-salvage-data.js?v=102" defer></script>
+<script src="assets/submersible-salvage-model.js?v=102" defer></script>
+<script src="assets/submersible-salvage-catalog.js?v=105" defer></script>
+<link rel="stylesheet" href="assets/submersible-compact.css?v=105">
+</head>
+<body class="page-book-submersible submersible-page salvage-catalog-page">
+<header class="site-header shared-site-header">
+    <nav class="shell nav site-primary-nav" aria-label="全站導覽">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">✦</span><span class="brand-copy"><b>FF14 小炮百科</b><span>PLAYER GUIDE ARCHIVE</span></span></a>
+      <div class="nav-links">
+        <a class="nav-link" href="index.html">百科首頁</a>
+        <a class="nav-link" href="zodiac.html">古武攻略</a>
+        <a class="nav-link" href="gold-saucer.html">金碟遊樂場</a>
+        <a class="nav-link active" href="submersible.html" aria-current="page">潛水艇</a>
+      </div>
+    </nav>
+  </header>
+<nav class="sub-book-nav section-nav salvage-section-nav" aria-label="潛水艇攻略分頁"><div class="shell section-nav-inner"><a class="section-link" href="submersible.html">⚓ 艦隊航海室</a><a class="section-link" href="submersible-crafting.html">零件製作</a><a class="section-link active" aria-current="page" href="submersible-salvage.html">打撈資料室</a><a class="section-link" href="submersible-manual.html">▤ 潛航手冊</a></div></nav>
+<main class="shell salvage-catalog compact-loot">
+  <h1 class="compact-visually-hidden">打撈資料室</h1>
+  <div class="compact-toolbar" aria-label="打撈篩選">
+    <label>搜尋道具<input type="search" id="catalog-query" placeholder="例如：蓄意、海中"></label>
+    <label>類別<select id="catalog-group"></select></label>
+    <label>海域<select id="catalog-map"></select></label>
+    <label>航點<select id="catalog-node"></select></label>
+  </div>
+  <div class="compact-caption">
+    <button type="button" id="catalog-return" class="compact-btn" hidden>← 返回搜尋</button>
+    <p id="catalog-count" role="status"></p>
+    <button type="button" id="catalog-clear" class="compact-text" hidden>清除篩選</button>
+    <span class="compact-scope">台服 7.3 · 社群紀錄</span>
+  </div>
+  <section aria-label="打撈結果">
+    <table class="compact-data compact-loot-table" id="catalog-table">
+      <colgroup><col class="salvage-col-item"><col></colgroup>
+      <thead><tr><th scope="col">道具</th><th scope="col" id="catalog-source-heading">打撈航點</th></tr></thead>
+      <tbody id="catalog-items"></tbody>
+    </table>
+    <p id="catalog-empty" hidden>沒有符合的打撈紀錄。</p>
+    <button type="button" class="compact-btn compact-more" id="catalog-more" hidden>顯示更多</button>
+  </section>
+  <details class="salvage-credits"><summary>資料來源與素材說明</summary><p>航點與版本範圍採 <a href="https://github.com/xivapi/ffxiv-datamining/tree/8ca2104fe270d6e71ad9697261eb960e0edbf076/csv">XIVAPI 7.3 遊戲資料</a>，道具名稱採 <a href="https://github.com/thewakingsands/ffxiv-datamining-tc/tree/8adc04cbe4eb469017025a80d9a439451805523d">繁中客戶端資料擷取</a>。國際服道具與航點對照參考 <a href="https://github.com/cxzzsf0896753245657-hue/Final-Fantasy-XIV-watre/blob/main/data/loot.js">玩家整理表</a>；個別探查參考 <a href="https://submarine.girin.dev/en/about/">Girin 社群紀錄</a> 與既有 <a href="https://docs.google.com/spreadsheets/d/1eiuGRrQTjJ5n4ogybKOBxJRT7EiJLlX93fge-Z8MmD4/edit">Elena／Infi 社群表</a>，海中素材關係見 <a href="https://na.finalfantasyxiv.com/lodestone/topics/detail/13e322580acb8e9861160a6e08ccabfaff09eeee">Lodestone 4.3 配方</a>。掉落與門檻不是台服實測，不提供掉率。本頁未新增外部圖片。最後查核：2026-11-25（台灣時間）。</p></details>
+</main>
+</body></html>

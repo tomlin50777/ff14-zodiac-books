@@ -1,7 +1,7 @@
 /* v85: blueprint candidate rows; ranking, settings and guarded voyage actions are unchanged. */
 (function () {
 'use strict';
-const F=window.SubFleet,E=window.SubVoyageEngine,C=window.SubCollection,$=s=>document.querySelector(s);
+const F=window.SubFleet,E=window.SubVoyageEngine,C=window.SubCollection,S=window.SubSalvage,P=window.SubSalvagePicker,$=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const duration=s=>Number.isFinite(s)?Math.floor(s/3600)+' 小時 '+Math.floor(s%3600/60)+' 分':'—';
 const mapName=id=>F.maps.find(m=>m.id===id)?.name||id;
@@ -206,8 +206,9 @@ function emptyAction(){
  const {w,i,ship}=sel(),goal=goalOf(w,i);
  if(!ship.enabled||!E.stats(ship).valid)return ['settings','確認船隻等級與配裝'];
   if(goal==='explore'||ship.requiredStops?.length)return ['required','檢查本趟必去地點'];
+ if(goal==='salvage'&&!decision?.jobs.length)return ['salvage','查看打撈條件'];
  if(goal==='manual')return ['map','在海圖手動選點'];
- const ability=E.stats(ship),unconstrained=goal==='gil'?(E.npcEvidence||[]).some(e=>ability.surveillance>=e.surveillance&&ability.retrieval>=e.retrieval&&ability.favor>=e.favor&&E.calculate(ship,e.map,[e.code],w.opened).valid):goal==='item'?Boolean(decision?.jobs.length):Object.entries(E.data.maps).some(([map,d])=>d.nodes.some(n=>isOpen(w,map,n.code)&&E.calculate(ship,map,[n.code],w.opened).valid));
+ const ability=E.stats(ship),unconstrained=goal==='gil'?(E.npcEvidence||[]).some(e=>ability.surveillance>=e.surveillance&&ability.retrieval>=e.retrieval&&ability.favor>=e.favor&&E.calculate(ship,e.map,[e.code],w.opened).valid):['item','salvage'].includes(goal)?Boolean(decision?.jobs.length):Object.entries(E.data.maps).some(([map,d])=>d.nodes.some(n=>isOpen(w,map,n.code)&&E.calculate(ship,map,[n.code],w.opened).valid));
  if(unconstrained&&(Number($('#planner-hours').value)>0||$('#planner-scope').value==='current'))return ['constraints','檢查航時上限與比較範圍'];
  if(goal==='item'){
   const item=C.items.find(x=>x.id===targetOf(w));
@@ -228,6 +229,17 @@ function frontier(w,map,code){
 }
 function decide(){
  const {w,i,ship}=sel(),goal=goalOf(w,i),ability=E.stats(ship);
+ if(goal==='salvage'){
+  const item=S.byId.get(String(ship.salvageTarget||''));
+  const sources=S.evaluate(item,ship,w.opened,E);
+  const verified=sources.filter(x=>x.eligible);
+  const uncertain=sources.filter(x=>x.canReach&&x.threshold===null);
+  const job=(rows,provisional)=>({shipIndex:i,mode:'salvage',kind:'salvage',provisional,collectionSources:rows.map(x=>({map:x.map,code:x.code,rank:x.rank,surveillance:x.threshold,reported:true}))});
+  const jobs=[...(verified.length?[job(verified,false)]:[]),...(uncertain.length?[job(uncertain,true)]:[])];
+  return {title:!item?'選擇打撈道具':jobs.length?'比較打撈航線':'目前沒有可跑的來源',
+   copy:'成果比較目標航點數，效率比較每個收船週期的目標航點數，省時比較航時。航點數不是掉率。',
+   details:sources.flatMap(x=>x.reasons.length?[mapName(x.map)+' '+x.code+'：'+x.reasons.join('、')]:[]),jobs};
+ }
  if(goal==='item'){
   const p=C.plan(targetOf(w),w,i),ready=p.routes.filter(r=>r.shipIndex===i&&r.ready),frontiers=p.routes.filter(r=>r.shipIndex===i&&r.kind==='unlock');
   let jobs=ready.length&&ship.enabled&&!sailing(w,i)&&ability.valid?[{shipIndex:i,mode:'collection',collectionSources:p.item.sources.filter(x=>x.regionConfirmed===true),kind:'collect'}]:[...new Set(frontiers.map(r=>r.shipIndex))].map(j=>({shipIndex:j,mode:'auto',priorityStops:frontiers.filter(r=>r.shipIndex===j).map(r=>({map:r.map,code:r.nodes[0]})),kind:'unlock'}));
@@ -262,8 +274,9 @@ function routeCards(routes){
  const disabled=si!==w.activeVoyageShip||!calc.valid||sailing(w,si),targets=r.targets||[];
  const context=r.kind==='other-goal'?'主線受限 · 其他目標備案':r.kind==='collect'?'收藏來源':r.kind==='unlock'?'收藏前置 · 不取得目標':r.kind==='level'?'練等路線':'';
  $('#candidate-calculation-details').innerHTML='<p>'+esc(r.reason||'')+'</p>'+(r.ranking?.mode==='collection'?'<p>符合目標來源 '+r.collectionVisits+' 站，掉率未知。</p>':'')+'<p>航距 '+calc.range+'／'+calc.ability.range+' · '+esc(statsLabel(calc.ability))+'。</p><p>航時為公式估算，以遊戲管制台為準。基礎經驗不含隨機加成；開圖與掉落不保證成功。燃料與耐久請在遊戲核對。</p>'+(calc.errors.length?'<p>'+esc(calc.errors.join(' '))+'</p>':'');
+ const salvageNote=r.kind==='salvage'?(r.provisional?'來源 '+r.collectionVisits+' 站 · 探查門檻待確認':'達觀測門檻 '+r.collectionVisits+' 站'):'';
  const tabs='<h3 class="candidate-list-heading" id="candidate-list-heading">候選航線</h3><div class="candidate-choices" role="group" aria-labelledby="candidate-list-heading">'+routes.map((route,index)=>'<button type="button" data-candidate="'+index+'" aria-pressed="'+(index===n)+'" aria-controls="selected-candidate" title="'+esc(mapName(route.map)+' · '+route.nodes.join(' → '))+'" aria-label="'+esc(mapName(route.map)+' · '+route.nodes.join(' → '))+'"><span class="candidate-check" aria-hidden="true">'+(index===n?'✓':'')+'</span><span class="candidate-choice-route">'+esc(route.nodes.join(' → '))+'</span></button>').join('')+'</div>';
- return tabs+'<article id="selected-candidate" class="planner-result" aria-label="所選推薦航線"><div class="route-facts"><span>預估航時<b>'+duration(calc.seconds)+'</b></span><span>有效週期<b>'+duration(cycle)+'</b></span></div><dl class="candidate-benefits"><div><dt>燃料</dt><dd>'+calc.fuel+' 罐</dd></div><div><dt>基礎經驗</dt><dd>'+calc.xp.toLocaleString('zh-TW')+'</dd></div><div><dt>可能發現</dt><dd>'+esc(targets.length?targets.join('、'):'無新地點候選')+'</dd></div></dl>'+(r.shipChoices?.length>1?'<label class="field-label candidate-ship-choice">派遣船隻<select data-candidate-ship="'+n+'">'+r.shipChoices.map(j=>'<option value="'+j+'" '+(j===si?'selected':'')+'>'+(j+1)+' 號艇</option>').join('')+'</select></label>':'')+'<div class="candidate-actions"><button type="button" data-preview="'+n+'" '+(disabled?'disabled':'')+'>在海圖預覽</button><button type="button" data-depart="'+n+'" '+(disabled?'disabled':'')+'>以此路線出航</button></div></article>';
+ return tabs+'<article id="selected-candidate" class="planner-result" aria-label="所選推薦航線"><div class="route-facts"><span>預估航時<b>'+duration(calc.seconds)+'</b></span><span>有效週期<b>'+duration(cycle)+'</b></span></div>'+(salvageNote?'<p class="salvage-route-note">'+esc(salvageNote)+'</p>':'')+'<dl class="candidate-benefits"><div><dt>燃料</dt><dd>'+calc.fuel+' 罐</dd></div><div><dt>基礎經驗</dt><dd>'+calc.xp.toLocaleString('zh-TW')+'</dd></div><div><dt>可能發現</dt><dd>'+esc(targets.length?targets.join('、'):'無新地點候選')+'</dd></div></dl>'+(r.shipChoices?.length>1?'<label class="field-label candidate-ship-choice">派遣船隻<select data-candidate-ship="'+n+'">'+r.shipChoices.map(j=>'<option value="'+j+'" '+(j===si?'selected':'')+'>'+(j+1)+' 號艇</option>').join('')+'</select></label>':'')+'<div class="candidate-actions"><button type="button" data-preview="'+n+'" '+(disabled?'disabled':'')+'>在海圖預覽</button><button type="button" data-depart="'+n+'" '+(disabled?'disabled':'')+'>以此路線出航</button></div></article>';
 }
 function renderCollection(){
  const {w}=sel();$('#collection-browser').hidden=goalOf(w)!=='item';$('#collection-reference').hidden=goalOf(w)!=='item';
@@ -282,9 +295,10 @@ function fleetStatus(){F.refreshShipStatuses();}
 
 function render(){
  const {w,i,ship}=sel(),status=renderShipState();
+ P.invalidate(status==='ready'?w.id+':'+i:'');
  if(status!=='ready'){run++;lastKey='';candidateKey='';calculationCompleted=false;candidates=[];preview=null;$('#planner-results').setAttribute('aria-busy','false');renderMilestones();enhanceMap();fleetStatus();window.SubLogbook?.render();return;}
  const context=w.id+':'+i;if(context!==disclosureContext){disclosureContext=context;showSettings(false);showInfo(false);}renderRequired();renderHours();const k=key();
- if(k!==lastKey){calculationCompleted=false;run++;$('#planner-results').setAttribute('aria-busy','false');preview=null;selectedCandidate=0;candidateKey='';showInfo(false);buildSuggestions=[];$('#collection-build-results').innerHTML='';lastKey=k;$('#planner-mode').value=goalOf(w,i);$('#planner-cadence').value=String(w.cadenceHours??24);renderCollection();decision=decide();candidates=[];$('#next-step-title').textContent=decision.title;$('#mobile-next-title').textContent=goalOf(w,i)==='item'?itemLabel(C.items.find(x=>x.id===targetOf(w))||C.items[0])+' · '+decision.title:decision.title;$('#next-step-copy').textContent=decision.copy;$('#next-step-details').querySelector('summary').textContent=goalOf(w)==='gil'?'收益模型與缺項':'查看各船缺項與來源限制';$('#next-step-details').hidden=!decision.details?.length;$('#next-step-detail-list').innerHTML=(decision.details||[]).map(t=>'<li>'+esc(t)+'</li>').join('');$('#planner-status').textContent='';$('#planner-results').innerHTML=routeCards(candidates);if(decision.jobs.length)compare();}
+ if(k!==lastKey){calculationCompleted=false;run++;$('#planner-results').setAttribute('aria-busy','false');preview=null;selectedCandidate=0;candidateKey='';showInfo(false);buildSuggestions=[];$('#collection-build-results').innerHTML='';lastKey=k;$('#planner-mode').value=goalOf(w,i);$('#planner-cadence').value=String(w.cadenceHours??24);renderCollection();renderSalvage();decision=decide();candidates=[];$('#next-step-title').textContent=decision.title;$('#mobile-next-title').textContent=goalOf(w,i)==='item'?itemLabel(C.items.find(x=>x.id===targetOf(w))||C.items[0])+' · '+decision.title:decision.title;$('#next-step-copy').textContent=decision.copy;$('#next-step-details').querySelector('summary').textContent=goalOf(w)==='gil'?'收益模型與缺項':'查看各船缺項與來源限制';$('#next-step-details').hidden=!decision.details?.length;$('#next-step-detail-list').innerHTML=(decision.details||[]).map(t=>'<li>'+esc(t)+'</li>').join('');$('#planner-status').textContent='';$('#planner-results').innerHTML=routeCards(candidates);if(decision.jobs.length)compare();}
  $('#planner-ship-summary').textContent=w.name+' · '+(i+1)+' 號艇 · '+(ship.enabled?'Rank '+ship.rank:'尚未登記')+' · '+({outcome:'成果優先',efficiency:'效率優先',time:'省時優先'}[strategy]);
  updateEmptyAction();
 
@@ -322,9 +336,10 @@ async function compare(){
  try{
   await new Promise(resolve=>setTimeout(resolve,0));
   for(const job of decision.jobs){if(stopped())return;
+   if(job.kind==='salvage'&&job.provisional&&results.length)continue;
    const result=await E.recommend(snapshot.ships[job.shipIndex],snapshot.opened,targets,{...job,requiredStops:job.requiredStops||snapshot.ships[job.shipIndex].requiredStops||[],strategy,cadenceHours:snapshot.cadenceHours??24,hours:Number($('#planner-hours').value),...(scope?{maps:scope}:{}),cancelled:stopped,onProgress:()=>{if(!stopped())$('#planner-status').textContent='正在比較可行航線…';}});
    if(stopped()||result.cancelled)return;checked+=result.checked||0;warnings.push(...[...(result.errors||[]),...(result.warnings||[])].map(displayReason));
-   results.push(...result.routes.filter(r=>job.kind!=='unlock'||r.priorityVisits>0).map(r=>({...r,shipIndex:job.shipIndex,kind:job.kind,reason:job.kind==='unlock'?'收藏前置開圖；本趟不取得目標家具。':result.objective||'',coverage:result.coverage})));
+   results.push(...result.routes.filter(r=>job.kind!=='unlock'||r.priorityVisits>0).map(r=>({...r,shipIndex:job.shipIndex,kind:job.kind,provisional:job.provisional,reason:job.kind==='unlock'?'收藏前置開圖；本趟不取得目標家具。':result.objective||'',coverage:result.coverage})));
   }
   if(stopped())return;
   const equivalentKey=r=>JSON.stringify([keys.map(k=>E.stats(snapshot.ships[r.shipIndex])[k]),r.map,[...r.nodes].sort(),r.seconds,r.range,r.fuel,r.xp,r.unlocks,r.priorityVisits,r.collectionVisits,r.expectedSalvageGil]);
@@ -345,8 +360,23 @@ async function compare(){
 }
 function openProgressEditor(){window.SubNodeUI?.openManagement({trigger:$('#open-route-planner')});}
 function openShipSettings(){const {w,i}=sel();F.openShipEditor(w.id,i);}
-$('#open-route-planner').onclick=()=>{if(candidates.length){previewRoute(0);return;}const action=emptyAction()[0];if(action==='required'){openRequired();requiredHost.scrollIntoView({behavior:'smooth',block:'center'});requiredSummary.focus({preventScroll:true});}else if(action==='settings'){$('#next-step-details').open=true;openShipSettings();}else if(action==='build'){$('.collection-build-panel').open=true;$('.collection-provenance').open=true;$('#collection-reference').scrollIntoView({behavior:'smooth',block:'start'});}else if(action==='constraints'){if($('#planner-scope').value==='current'){settingsToggle.scrollIntoView({behavior:'smooth',block:'center'});showSettings(true);$('#planner-scope').focus({preventScroll:true});}else{$('#planner-hours').scrollIntoView({behavior:'smooth',block:'center'});$('#planner-hours').focus({preventScroll:true});}}else if(action==='plan')window.SubLogbook?.openDetails(null,$('#open-route-planner'));else if(action==='map')$('.map-viewport').scrollIntoView({behavior:'smooth',block:'start'});else openProgressEditor();};
-$('#planner-mode').onchange=()=>{const {w}=sel();w.ships[w.activeVoyageShip].plannerGoal=$('#planner-mode').value;w.ships[w.activeVoyageShip].goal=$('#planner-mode').value;if(goalOf(w)==='explore'){openRequired();strategy='time';document.querySelectorAll('[data-planner-strategy]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.plannerStrategy===strategy)));}if(goalOf(w)==='item'&&!w.ships[w.activeVoyageShip].collectionTarget)w.ships[w.activeVoyageShip].collectionTarget=targetOf(w);F.save();render();F.renderMap();};
+$('#open-route-planner').onclick=()=>{if(candidates.length){previewRoute(0);return;}const action=emptyAction()[0];if(action==='required'){openRequired();requiredHost.scrollIntoView({behavior:'smooth',block:'center'});requiredSummary.focus({preventScroll:true});}else if(action==='settings'){$('#next-step-details').open=true;openShipSettings();}else if(action==='salvage'){openSalvage($('#change-salvage-target'));}else if(action==='build'){$('.collection-build-panel').open=true;$('.collection-provenance').open=true;$('#collection-reference').scrollIntoView({behavior:'smooth',block:'start'});}else if(action==='constraints'){if($('#planner-scope').value==='current'){settingsToggle.scrollIntoView({behavior:'smooth',block:'center'});showSettings(true);$('#planner-scope').focus({preventScroll:true});}else{$('#planner-hours').scrollIntoView({behavior:'smooth',block:'center'});$('#planner-hours').focus({preventScroll:true});}}else if(action==='plan')window.SubLogbook?.openDetails(null,$('#open-route-planner'));else if(action==='map')$('.map-viewport').scrollIntoView({behavior:'smooth',block:'start'});else openProgressEditor();};
+function renderSalvage(){
+ const {ship,w}=sel(),target=S.byId.get(String(ship.salvageTarget||''));
+ $('#salvage-target-row').hidden=goalOf(w)!=='salvage';
+ $('#salvage-target-name').textContent=target?.name||'未選擇道具';
+ $('#change-salvage-target').textContent=target?'更換':'選擇';
+}
+function openSalvage(trigger){
+ const {w,i,ship}=sel(),context=w.id+':'+i;
+ P.open({key:context,trigger,id:ship.salvageTarget,ship:structuredClone(ship),opened:structuredClone(w.opened),commit(id){
+  const now=sel(),item=S.byId.get(id);
+  if(now.w.id+':'+now.i!==context||selectedShipState()!=='ready'||!item?.sources.some(x=>S.openSource(now.w.opened,x)))return false;
+  now.ship.salvageTarget=id;now.ship.plannerGoal='salvage';now.ship.goal='salvage';F.save();render();F.renderMap();return true;
+ }});
+}
+$('#change-salvage-target').onclick=e=>openSalvage(e.currentTarget);
+$('#planner-mode').onchange=()=>{const {w}=sel();if($('#planner-mode').value==='salvage'){$('#planner-mode').value=goalOf(w);openSalvage($('#planner-mode'));return;}w.ships[w.activeVoyageShip].plannerGoal=$('#planner-mode').value;w.ships[w.activeVoyageShip].goal=$('#planner-mode').value;if(goalOf(w)==='explore'){openRequired();strategy='time';document.querySelectorAll('[data-planner-strategy]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.plannerStrategy===strategy)));}if(goalOf(w)==='item'&&!w.ships[w.activeVoyageShip].collectionTarget)w.ships[w.activeVoyageShip].collectionTarget=targetOf(w);F.save();render();F.renderMap();};
 $('#planner-cadence').onchange=()=>{sel().w.cadenceHours=Number($('#planner-cadence').value);F.save();render();};
 $('#suggest-collection-build').onclick=()=>{const {w,i}=sel();buildSuggestions=C.suggestBuild(targetOf(w),w,i);$('#collection-build-results').innerHTML=buildSuggestions.map((b,n)=>'<article class="build-suggestion"><b>'+esc(b.build.split('').map((d,j)=>d+(b.modified[j]?'+':'')).join(' / '))+'</b><p>'+esc(mapName(b.map)+' '+b.nodes.join(' → '))+' · 估算 '+duration(b.seconds)+'</p><p>'+esc(b.changes.map(c=>c.slotName+' → '+partNames[c.to.type-1]+(c.to.modified?' 改型':' 普通')).join('；'))+'</p><p>'+esc(statsLabel(b.ability))+'</p><small>'+esc(b.reason)+' 零件持有與成本未知。</small><button type="button" data-build-draft="'+n+'">帶入設定草稿（不儲存）</button></article>').join('')||'<p>目前沒有需要或能成立的替換參考。請確認來源版本、開圖、等級；若當前配裝已達標，不需為了數值更高而換件。</p>';};
 $('#collection-build-results').onclick=e=>{const b=e.target.closest('[data-build-draft]');if(!b)return;const draft=buildSuggestions[Number(b.dataset.buildDraft)],{w,i}=sel();if(!draft||sailing(w,i))return;F.openShipEditor(w.id,i);$('#ship-build').value=draft.build.split('').map((value,j)=>value+(draft.modified[j]?'+':'')).join('');draft.modified.forEach((m,j)=>$('#ship-modified-'+j).checked=m);$('#ship-build').dispatchEvent(new Event('input',{bubbles:true}));$('#ship-dialog-message').textContent='這是未確認持有的試算配裝；請先確認四部件已備齊，再儲存。取消不改變現有配裝或航程。';};
