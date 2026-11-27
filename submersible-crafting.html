@@ -13,10 +13,10 @@
   <script src="assets/submarine-crafting-data.js?v=101" defer></script>
   <script src="assets/submarine-material-locations.js?v=110" defer></script>
   <script src="assets/submersible-crafting-engine.js?v=103" defer></script>
-  <script src="assets/submersible-crafting.js?v=118" defer></script>
+  <script src="assets/submersible-crafting.js?v=120" defer></script>
   <link rel="stylesheet" href="assets/submersible-salvage.css?v=103">
   <link rel="stylesheet" href="assets/submersible-compact.css?v=105">
-  <link rel="stylesheet" href="assets/submersible-crafting.css?v=118">
+  <link rel="stylesheet" href="assets/submersible-crafting.css?v=122">
 </head>
 <body class="page-book-submersible submersible-page sub-crafting-page">
   <header class="site-header shared-site-header">
@@ -39,7 +39,19 @@
             <h1 id="craft-selector-title"><svg aria-hidden="true" focusable="false" viewBox="0 0 28 26" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h3l4-3h11l3 3-3 3H11l-4-3m7-3V7h5v3m-3-3V5h5m-9 8h2m3 0h2m3 0h2M3 9v8"/></svg>配件</h1>
             <span id="craft-plan-count" aria-live="polite"></span>
             <span id="craft-prefill" hidden></span>
-            <button id="craft-matrix-toggle" class="craft-matrix-toggle" type="button" aria-expanded="false" aria-controls="craft-add-0 craft-add-1 craft-add-2 craft-add-3" hidden>＋新增配件</button>
+            <div class="craft-presets" role="group" aria-label="常用 SET">
+              <span aria-hidden="true">常用 SET</span>
+              <button type="button" data-craft-preset="1111">1111</button><button type="button" data-craft-preset="0020">0020</button><button type="button" data-craft-preset="3003">3003</button><button type="button" data-craft-preset="0004">0004</button>
+            </div>
+            <div class="craft-picker-actions">
+              <button id="craft-clear" type="button" aria-disabled="true">清空配件</button>
+              <div id="craft-clear-undo" hidden>
+                <span>已清空配件</span>
+                <button id="craft-restore-selection" type="button">復原 <span id="craft-undo-seconds" aria-hidden="true">15</span><span aria-hidden="true"> 秒</span></button>
+              </div>
+              <span id="craft-clear-status" class="craft-visually-hidden" role="status" aria-atomic="true"></span>
+              <button id="craft-matrix-toggle" class="craft-matrix-toggle" type="button" aria-expanded="true" aria-controls="craft-add-0 craft-add-1 craft-add-2 craft-add-3" hidden>收合</button>
+            </div>
           </div>
           <template id="craft-slot-glyphs">
             <svg aria-hidden="true" focusable="false" viewBox="0 0 48 26" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h30a6 6 0 0 1 0 12H11a6 6 0 0 1 0-12zM15 8v12m13-12v12M3 14h43" stroke-dasharray="0"/><circle cx="21.5" cy="14" r="2"/><path d="M12 5h23m-23-1v2m23-2v2" opacity=".6"/></svg>

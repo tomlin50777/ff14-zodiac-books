@@ -30,7 +30,29 @@
   const direct = new Set();
   const unsupportedSelections = new Set();
   const partBodies = [], partOptions = [];
-  let onlyNeeded=true,lastCover=null;
+  let onlyNeeded=true,lastCover=null,lastSelection=null,unsupportedCleared=false;
+  let selectionTimer=0;
+  const clearButton=byId("craft-clear"),undoCard=byId("craft-clear-undo");
+  const undoSeconds=byId("craft-undo-seconds"),clearStatus=byId("craft-clear-status");
+  // A shorter page can otherwise clamp the scroll position, even with a fixed toast.
+  const clearScrollSpace="--craft-clear-scroll-space";
+  const releaseClearScroll=()=>document.body.style.removeProperty(clearScrollSpace);
+  window.addEventListener("scroll",()=>{
+    if(window.scrollY===0)releaseClearScroll();
+  },{passive:true});
+  function endClearUndo(){
+    const needsFocus=undoCard.contains(document.activeElement);
+    clearTimeout(selectionTimer);
+    lastSelection=null;
+    undoCard.hidden=true;
+    if(needsFocus)clearButton.focus({preventScroll:true});
+  }
+  function tickClearUndo(){
+    const remaining=lastSelection?lastSelection.deadline-Date.now():0;
+    if(remaining<=0){endClearUndo();return;}
+    undoSeconds.textContent=String(Math.ceil(remaining/1000));
+    selectionTimer=setTimeout(tickClearUndo,remaining%1000||1000);
+  }
   const controls=document.querySelector(".craft-list-controls");
   const setListOffset=()=>controls.parentElement.style.setProperty("--craft-controls-height",Math.ceil(controls.getBoundingClientRect().height)+"px");
   if(typeof ResizeObserver==='function')new ResizeObserver(setListOffset).observe(controls);
@@ -70,7 +92,7 @@
   const covered={parts:clean(plan?.covered?.parts),items:clean(plan?.covered?.items),handins:clean(plan?.covered?.handins)};
   const stockGroup=group=>group==="handins"?"items":group;
   function save(){
-    plans[planKey]={quantities,direct:[...direct],covered};
+    plans[planKey]={quantities,direct:[...direct],covered,unsupported:[...unsupportedSelections],unsupportedCleared};
     try{localStorage.setItem(storageKey,JSON.stringify({stock,plans}));}
     catch(_){byId("craft-storage-warning").hidden=false;}
   }
@@ -151,7 +173,7 @@
         control.addEventListener("change", () => {
           if (control.checked) unsupportedSelections.add(slot);
           else unsupportedSelections.delete(slot);
-          refresh();
+          save();refresh();
         });
       }
       ui.unsupported.append(list);
@@ -174,7 +196,7 @@
       heading.id="craft-slot-"+slot;card.setAttribute("aria-labelledby",heading.id);
       const options=el("div",null,"craft-part-options");
       options.id="craft-add-"+slot;
-      options.hidden=true;options.setAttribute("role","group");
+      options.setAttribute("role","group");
       options.setAttribute("aria-label","新增"+label);
       for(const part of sortedParts.filter(part=>part.slot===slot)){
         const button=el("button",models[part.model],"craft-matrix-option");
@@ -200,6 +222,41 @@
       head.append(headers);table.append(cols,head,body);
       card.append(heading,options,table);ui.parts.append(card);
     }
+    const restore=byId("craft-restore-selection");
+    const presets=[...document.querySelectorAll("[data-craft-preset]")];
+    for(const button of presets)button.onclick=()=>{
+      for(const [slot,digit] of [...button.dataset.craftPreset].entries()){
+        if(digit==="0")continue;
+        const part=sortedParts.find(p=>p.slot===slot&&p.model===Number(digit));
+        if(part)quantities[part.id]=Math.min(maximumQuantity,(quantities[part.id]||0)+1);
+      }
+      save();refresh();
+    };
+    clearButton.onclick=()=>{
+      if(clearButton.getAttribute("aria-disabled")==="true")return;
+      clearTimeout(selectionTimer);
+      if(window.scrollY>0)document.body.style.setProperty(clearScrollSpace,Math.ceil(window.innerHeight+window.scrollY)+"px");
+      if(!ui.prefill.hidden)ui.prefill.dataset.reserveAfterClear="true";
+      ui.count.style.minInlineSize=ui.count.getBoundingClientRect().width+"px";
+      lastSelection={quantities:{...quantities},unsupported:[...unsupportedSelections],unsupportedCleared,deadline:Date.now()+15000};
+      for(const id of Object.keys(quantities))delete quantities[id];
+      unsupportedSelections.clear();unsupportedCleared=true;
+      save();refresh();
+      undoCard.hidden=false;
+      tickClearUndo();
+      clearStatus.textContent="已清空配件，15 秒內可以復原。";
+    };
+    restore.onclick=()=>{
+      if(!lastSelection||Date.now()>=lastSelection.deadline){endClearUndo();return;}
+      for(const [id,qty] of Object.entries(lastSelection.quantities))
+        quantities[id]=Math.min(maximumQuantity,(quantities[id]||0)+qty);
+      for(const slot of lastSelection.unsupported)unsupportedSelections.add(slot);
+      unsupportedCleared=lastSelection.unsupportedCleared;
+      endClearUndo();
+      save();refresh();
+      releaseClearScroll();
+      clearStatus.textContent="已復原清空的配件。";
+    };
     toggle.hidden=false;
     toggle.onclick=()=>{
       const open=toggle.getAttribute("aria-expanded")==="false";
@@ -363,6 +420,7 @@
   const channelNames={botany:"園藝",mining:"採礦",fishing:"釣魚",combat:"戰鬥",shop:"商店",voyage:"航行",reduce:"精選",market:"市場"};
   const gatherChannels=new Set(["botany","mining","fishing"]);
   const isGatheringVenture=source=>source.channel==="retainer"&&/^僱員・(?:採掘師|園藝師|漁師) Lv\. /.test(source.text);
+  const isCombatVenture=source=>source.channel==="retainer"&&/^僱員・戰鬥職 Lv\. /.test(source.text);
   const recipeJobs=["木工","鍛造","甲冑","金工","皮革","裁縫","鍊金","烹調"];
   const recipeJobFor=row=>row.recipe?.job?.trim()||"職業待查";
   const sourcePrefsKey="ff14-sub-craft-primary-source-v107";
@@ -374,6 +432,8 @@
   const materialMeta=new Map();
   const materialLocations=window.FF14_SUBMARINE_MATERIAL_LOCATIONS||{};
   const timedOnly=new Set(materialLocations.timedOnly||[]);
+  // Verified mixtures of regular and timed nodes in the shipped source data.
+  const mixedGather=new Set(["8","11"]);
   const locationDialog=byId("craft-location");
   let locationAnchor;
   byId("craft-location-close").addEventListener("click",()=>locationDialog.close());
@@ -491,9 +551,14 @@
       const info=option.location||materialLocations.bySource?.[id]?.[option.channel+"|"+option.text];
       if(info)option.location=info;
     }
-    const gatheringVenture=timedOnly.has(id)?choices.find(isGatheringVenture):null;
-    const primary=gatheringVenture||previousDefault||choices[0];
-    const meta={choices,extra,group,primary};
+    const allGatherTimed=timedOnly.has(id);
+    const isTimed=o=>["botany","mining"].includes(o.channel)&&(allGatherTimed||!!o.location?.time);
+    const eligible=mixedGather.has(id)?choices.filter(o=>!isTimed(o)):choices;
+    const gatheringVenture=allGatherTimed?eligible.find(isGatheringVenture):null;
+    const combatVenture=group==="combat"?eligible.find(isCombatVenture):null;
+    const primary=combatVenture||gatheringVenture||
+      (eligible.includes(previousDefault)?previousDefault:eligible.find(o=>["botany","mining"].includes(o.channel)))||eligible[0];
+    const meta={choices:eligible,extra,group,primary,timed:eligible.filter(isTimed),allGatherTimed};
     materialMeta.set(id,meta);return meta;
   }
   function materialSourceText(option,group){
@@ -505,11 +570,14 @@
   }
 
   function makeMaterialSource(row,name,meta){
-    const {group,choices,extra,primary}=meta;
+    const {group,choices,extra,primary,timed}=meta;
     const cell=el("td",null,"craft-base-acquire");
     if(!primary){cell.textContent="來源待查";cell.classList.add("craft-fulfilled");return cell;}
     const pref=sourcePrefs.get(row.id);
     const chosen=(pref&&choices.find(o=>o.key===pref||o.legacy===pref))||primary;
+    const appendTiming=(host,option)=>{
+      if(option.location?.time)host.append(el("span",option.location.time,"craft-timed"));
+    };
     const sourceView=(option,expanded=false)=>{
       const title=materialSourceText(option,group);
       if(!option.location)return expanded?el("span",title):
@@ -560,7 +628,12 @@
       });
       if(option.location){
         const select=el("label",null,"craft-location-select");
-        select.append(radio);line.append(select,sourceView(option,true));
+        select.append(radio);
+        const view=sourceView(option,true);
+        if(timed.includes(option)){
+          const detail=el("div",null,"craft-timed-source");
+          detail.append(view);appendTiming(detail,option);line.append(select,detail);
+        }else line.append(select,view);
       }else{
         const label=el("label");
         label.append(radio,el("span",title));line.append(label);
@@ -624,6 +697,8 @@
     tr.tabIndex=-1;
     const h=el("th"),title=el("div",null,"craft-row-name");
     h.scope="row";title.append(copyName(name));h.append(title);
+    const material=base?getMaterialMeta(row.id):null;
+    if(material?.allGatherTimed)title.append(el("span","（自採限時）","craft-timed-name"));
     if(recipe)title.append(makeRecipeDetails(row,name));
     if(parts){
       const remove=el("button","×","craft-remove-part");
@@ -636,7 +711,7 @@
     const manual=stock[stockGroup(group)][row.id]||0, shortcut=covered[group][row.id]||0;
     qty.value=manual?String(manual):"";qty.placeholder="0";
     qty.setAttribute("aria-label",name+" 持有");
-    const c=el("td");c.append(qty);
+    const c=el("td",null,"craft-held");c.append(qty);
     const check=el("input");check.type="checkbox";check.dataset.stockCover=key;
     check.setAttribute("aria-label",name+" 備齊");
     const shared=group==="handins"?covered.items[row.id]||0:group==="items"?covered.handins[row.id]||0:0;
@@ -671,7 +746,7 @@
       requirement.append(input);
     }
     tr.append(h);
-    if(base)tr.append(makeMaterialSource(row,name,getMaterialMeta(row.id)));
+    if(base)tr.append(makeMaterialSource(row,name,material));
     tr.append(c,requirement,shortage,c2);
     return tr;
   }
@@ -685,6 +760,14 @@
     const held=have();
     const summary=engine.calculate(data, quantities, direct, held);
     const count=Object.values(quantities).reduce((sum,qty)=>sum+qty,unsupportedSelections.size);
+    clearButton.setAttribute("aria-disabled",String(!count));
+    if(count)ui.count.style.removeProperty("min-inline-size");
+    for(const input of ui.unsupported.querySelectorAll("[data-unsupported-slot]"))
+      input.checked=unsupportedSelections.has(Number(input.dataset.unsupportedSlot));
+    ui.unsupported.hidden=!ui.unsupported.firstChild||unsupportedCleared;
+    if(!unsupportedCleared)delete ui.prefill.dataset.reserveAfterClear;
+    ui.prefill.hidden=!ui.prefill.textContent||(unsupportedCleared&&!ui.prefill.dataset.reserveAfterClear);
+    ui.prefill.classList.toggle("craft-prefill-reserved",unsupportedCleared);
     ui.count.textContent=count?"已選 "+format(count)+" 件":"";
     paintSelectedParts(summary.finished);
     const shown=tableFor(ui.handins,getHandins(summary.netParts,held.items),"handins",key)+
@@ -815,6 +898,11 @@
   if(plan){
     for(const key of Object.keys(quantities))delete quantities[key];
     Object.assign(quantities,clean(plan.quantities,maximumQuantity));
+    unsupportedCleared=plan.unsupportedCleared===true;
+    if(Array.isArray(plan.unsupported)){
+      const kept=new Set(plan.unsupported);
+      for(const slot of unsupportedSelections)if(!kept.has(slot))unsupportedSelections.delete(slot);
+    }
     for(const id of Array.isArray(plan.direct)?plan.direct:[])if(data.items[id]?.recipe)direct.add(String(id));
   }
   renderPartChoices();refresh();
