@@ -415,8 +415,12 @@
   // Source category is stable; choosing a display source never duplicates or moves a material.
   const materialGroups=[
     ["botany","園藝"],["mining","採礦"],["fishing","釣魚"],["combat","戰鬥掉落"],
-    ["shop","商店／兌換"],["voyage","航行掉落"],["reduce","精選"],["unknown","來源待查"],["crystal","水晶類"]
+    ["shop","商店／兌換"],["voyage","航行掉落"],["reduce","精選"],["unknown","來源待查"]
   ];
+  const crystalOrder=new Map(
+    [..."火冰風土雷水"].flatMap(element=>["碎晶","水晶","晶簇"].map(tier=>element+"之"+tier))
+      .map((name,index)=>[name,index])
+  );
   const channelNames={botany:"園藝",mining:"採礦",fishing:"釣魚",combat:"戰鬥",shop:"商店",voyage:"航行",reduce:"精選",market:"市場"};
   const gatherChannels=new Set(["botany","mining","fishing"]);
   const isGatheringVenture=source=>source.channel==="retainer"&&/^僱員・(?:採掘師|園藝師|漁師) Lv\. /.test(source.text);
@@ -547,7 +551,7 @@
       }
       if(omitted&&safeUrl(source.url))extra.push({label:method+(splitVendors?"・完整名單":"・完整地點"),url:source.url});
     }
-    const crystal=/^(火|冰|風|土|雷|水)之(水晶|碎晶|晶簇)$/.test(data.items[id]?.name||"");
+    const crystal=crystalOrder.has(data.items[id]?.name);
     const channel=choices.find(s=>s.channel!=="market")?.channel;
     const group=crystal?"crystal":channel||(choices.length?"shop":"unknown");
     // A documented city vendor is a quick alternative for common low-level ores.
@@ -805,14 +809,27 @@
     heading.textContent=" · "+format(visible.length)+" 項";
     const body=document.createDocumentFragment();
     const base=host===ui.materials, recipe=host===ui.intermediates;
+    const normal=[],crystals=[];
+    for(const row of visible){
+      (base&&crystalOrder.has(data.items[row.id]?.name)?crystals:normal).push(row);
+    }
+    function appendCrystals(){
+      if(!crystals.length)return;
+      const tr=el("tr",null,"craft-base-group"),th=el("th","水晶類");
+      tr.dataset.materialGroup="crystal";th.colSpan=6;
+      tr.append(th);body.append(tr);
+      crystals.sort((a,b)=>crystalOrder.get(data.items[a.id].name)-crystalOrder.get(data.items[b.id].name));
+      for(const row of crystals)body.append(ledgerRow(row,group,true,false));
+    }
     if(base&&materialMode==="area"){
-      paintMaterialAreas(body,visible);
+      paintMaterialAreas(body,normal);
+      appendCrystals();
       host.replaceChildren(body);
       return visible.length;
     }
     const groups=base?materialGroups:[...recipeJobs,"職業待查","非製作素材"].map(job=>[job,job]);
     const grouped=new Map(groups.map(([key,label])=>[key,{label,rows:[]}]));
-    for(const row of visible){
+    for(const row of normal){
       const category=base?getMaterialMeta(row.id).group:row.recipe?recipeJobFor(row):"非製作素材";
       if(!grouped.has(category))grouped.set(category,{label:category,rows:[]});
       grouped.get(category).rows.push(row);
@@ -829,6 +846,7 @@
       }
       body.append(ledgerRow(row,group,base,recipe));
     }
+    appendCrystals();
     host.replaceChildren(body);return visible.length;
   }
 
