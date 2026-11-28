@@ -10,13 +10,15 @@
   <script src="assets/theme.js?v=51" defer></script>
   <link rel="stylesheet" href="assets/site-navigation.css?v=51">
   <script src="assets/site-navigation.js?v=50" defer></script>
-  <script src="assets/submarine-crafting-data.js?v=101" defer></script>
-  <script src="assets/submarine-material-locations.js?v=110" defer></script>
+  <script src="assets/submarine-crafting-data.js?v=127" defer></script>
+  <script src="assets/submarine-material-locations.js?v=127" defer></script>
   <script src="assets/submersible-crafting-engine.js?v=103" defer></script>
-  <script src="assets/submersible-crafting.js?v=126" defer></script>
+  <script src="assets/submarine-inventory-import.js?v=130" defer></script>
+  <script src="assets/submersible-crafting.js?v=130" defer></script>
   <link rel="stylesheet" href="assets/submersible-salvage.css?v=103">
   <link rel="stylesheet" href="assets/submersible-compact.css?v=105">
-  <link rel="stylesheet" href="assets/submersible-crafting.css?v=125">
+  <link rel="stylesheet" href="assets/submersible-crafting.css?v=127">
+  <link rel="stylesheet" href="assets/submarine-inventory-import.css?v=130">
 </head>
 <body class="page-book-submersible submersible-page sub-crafting-page">
   <header class="site-header shared-site-header">
@@ -72,6 +74,7 @@
               <button id="craft-show-all" type="button" aria-pressed="false" class="compact-btn">全部</button>
             </div>
             <nav class="craft-jump" aria-label="跳到缺料分組"><a href="#craft-lane-handins">工房素材</a><a href="#craft-lane-intermediates">半成品</a><a href="#craft-lane-materials">基礎素材</a></nav>
+            <button type="button" id="craft-inventory-open" class="compact-btn craft-import-trigger" aria-haspopup="dialog">截圖匯入</button>
             <button type="button" id="craft-undo" class="compact-text" hidden>復原備齊</button>
           </div>
           <p id="craft-empty" hidden></p>
@@ -109,7 +112,7 @@
           </div>
         </section>
         <section class="page-sources" aria-labelledby="craft-sources-title">
-          <div class="page-sources-head"><h2 id="craft-sources-title">資料來源與素材說明</h2><span>最後查核：2026-11-27</span></div>
+          <div class="page-sources-head"><h2 id="craft-sources-title">資料來源與素材說明</h2><span>最後查核：2026-11-28</span></div>
           <ul id="craft-credits"></ul>
           <p class="page-sources-note">繳交量為配方基準；工房若降低需求，依遊戲內剩餘繳交量為準。</p>
         </section>
@@ -123,6 +126,31 @@
     </div>
     <div id="craft-location-body"></div>
   </dialog>
+  <dialog id="craft-inventory-import" aria-labelledby="craft-inventory-title">
+    <div class="craft-import-shell">
+      <header class="craft-import-head">
+        <div><h2 id="craft-inventory-title">截圖匯入</h2><p>僱員背包 · 圖片不會上傳</p></div>
+        <button id="craft-inventory-close" type="button" aria-label="關閉截圖匯入">×</button>
+      </header>
+      <div class="craft-import-bar">
+        <input id="craft-inventory-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+        <button id="craft-inventory-choose" type="button" autofocus>選擇圖片</button>
+        <div id="craft-inventory-pages" aria-label="已匯入頁面"></div>
+      </div>
+      <p id="craft-inventory-status" role="status" aria-atomic="true"></p>
+      <div id="craft-inventory-pending" hidden>
+        <label for="craft-inventory-page">截圖分頁</label>
+        <select id="craft-inventory-page"><option value="">選擇頁碼</option><option value="1">第 1 頁</option><option value="2">第 2 頁</option><option value="3">第 3 頁</option></select>
+        <button id="craft-inventory-skip-page" type="button">略過</button>
+      </div>
+      <div class="craft-import-body">
+        <section id="craft-inventory-review" aria-label="辨識覆核" hidden></section>
+        <section id="craft-inventory-preview" aria-label="持有量預覽" hidden></section>
+      </div>
+      <footer class="craft-import-foot"><button id="craft-inventory-apply" type="button" disabled>套用持有量</button></footer>
+    </div>
+  </dialog>
+  <div id="craft-inventory-toast" role="status" hidden></div>
   <footer class="site-footer"><div class="shell">非官方玩家攻略工具；FINAL FANTASY XIV 相關權利屬 SQUARE ENIX CO., LTD.。</div></footer>
 </body>
 </html>

@@ -469,7 +469,7 @@
     const map=materialLocations.maps?.[info.map];
     const coordText=p=>"X "+p[0].toFixed(1)+"　Y "+p[1].toFixed(1);
     const points=info.points||[];
-    if(info.sub||points.length||info.time){
+    if(info.sub||points.length||info.time||info.hidden){
       const meta=el("div",null,"craft-location-coords");
       if(info.sub)meta.append(el("span",info.sub));
       if(points.length){
@@ -477,6 +477,7 @@
         meta.append(el("strong",coordText(p)+(points.length>1?"（其中一處）":info.approx?" 附近":"")));
       }
       if(info.time)meta.append(el("span",info.time));
+      if(info.hidden)meta.append(el("span","隱藏採集｜"+info.condition));
       body.append(meta);
     }
     let fallback;
@@ -714,14 +715,17 @@
     function renderCurrent(host,option){
       const view=sourceView(option);
       const time=timed.includes(option)?option.location?.time:null;
-      if(!time){host.replaceChildren(view);return;}
+      if(!time&&!option.location?.hidden){host.replaceChildren(view);return;}
       const line=el("div",null,"craft-inline-location");
       const et=el("span",null,"craft-inline-et");
-      for(const [index,part] of time.split("／").entries()){
+      for(const [index,part] of (time||"").split("／").filter(Boolean).entries()){
         if(index)et.append(el("wbr"));
         et.append(el("span",(index?"／":"")+part.trim().replace(/\s+/g," ")));
       }
-      line.append(view,et);host.replaceChildren(line);
+      line.append(view);
+      if(time)line.append(et);
+      if(option.location?.hidden)line.append(el("span","隱藏","craft-inline-hidden"));
+      host.replaceChildren(line);
     }
     if(choices.length===1){renderCurrent(cell,chosen);return cell;}
     const head=el("div",null,"craft-base-source-head"),current=el("div",null,"craft-base-current");
@@ -772,9 +776,11 @@
         const select=el("label",null,"craft-location-select");
         select.append(radio);
         const view=sourceView(option,true);
-        if(timed.includes(option)){
+        if(timed.includes(option)||option.location.hidden){
           const detail=el("div",null,"craft-timed-source");
-          detail.append(view);appendTiming(detail,option);line.append(select,detail);
+          detail.append(view);appendTiming(detail,option);
+          if(option.location.hidden)detail.append(el("span","隱藏","craft-inline-hidden"));
+          line.append(select,detail);
         }else line.append(select,view);
       }else{
         const label=el("label");
@@ -902,7 +908,7 @@
     const active=document.activeElement;
     const key=active?.dataset.stockInput, raw=key===undefined?null:active.value;
     const focus=key!==undefined?["stock-input",key]:active?.dataset.stockCover?["stock-cover",active.dataset.stockCover]:active?.dataset.directId?["direct-id",active.dataset.directId]:active?.dataset.recipeToggle?["recipe-toggle",active.dataset.recipeToggle]:active?.dataset.baseSourceToggle?["base-source-toggle",active.dataset.baseSourceToggle]:active?.dataset.materialSource?["material-source",active.dataset.materialSource]:active?.dataset.locationTrigger?["location-trigger",active.dataset.locationTrigger]:null;
-    const cursor=key===undefined?null:active.selectionStart;
+    const selection=key===undefined?null:[active.selectionStart,active.selectionEnd,active.selectionDirection];
     const opened=new Set(Array.from(document.querySelectorAll("details[data-stock-details][open],fieldset[data-stock-details]:not([hidden])"),x=>x.dataset.stockDetails));
     const held=have();
     const summary=engine.calculate(data, quantities, direct, held);
@@ -944,7 +950,7 @@
     if(focus){
       const next=document.querySelector("[data-"+focus[0]+'="'+CSS.escape(focus[1])+'"]');
       next?.focus({preventScroll:true});
-      if(key!==undefined&&next&&raw!==null){next.value=raw;next.setSelectionRange(cursor,cursor);}
+      if(key!==undefined&&next&&raw!==null){next.value=raw;next.setSelectionRange(...selection);}
       if(!next){
         const fallback=focus[0]==="stock-cover"&&!byId("craft-undo").hidden?byId("craft-undo"):document.querySelector(".craft-list-title");
         fallback.tabIndex=-1;fallback.focus({preventScroll:true});
@@ -952,6 +958,35 @@
     }
     renderPhases(summary.netParts);
   }
+
+  // Only select on the first click into an editable number, so a later
+  // click can still place the caret and dragging can select a custom range.
+  const numberFields='input[type="text"][inputmode="numeric"]:not(:disabled):not([readonly])';
+  let enteringNumber=null;
+  document.addEventListener("pointerdown",event=>{
+    const field=event.target.closest(numberFields);
+    enteringNumber=event.button===0&&field!==document.activeElement?field:null;
+  },true);
+  document.addEventListener("click",event=>{
+    const field=enteringNumber;
+    enteringNumber=null;
+    if(event.detail>0&&field===event.target&&document.activeElement===field&&
+       field.selectionStart===field.selectionEnd)field.select();
+  });
+  document.addEventListener("pointercancel",()=>{enteringNumber=null;},true);
+  document.addEventListener("keydown",event=>{
+    if(event.key!=="Tab"||event.defaultPrevented||event.isComposing||event.altKey||event.ctrlKey||event.metaKey||
+       !event.target.matches(numberFields))return;
+    const field=event.target;
+    const scope=field.closest("dialog[open]")||document;
+    const visible=Array.from(scope.querySelectorAll(numberFields)).filter(input=>
+      input.getClientRects().length&&getComputedStyle(input).visibility==="visible"&&!input.closest("[inert]"));
+    const index=visible.indexOf(field),next=index<0?null:visible[index+(event.shiftKey?-1:1)];
+    if(!next)return;
+    event.preventDefault();
+    next.focus();next.select();
+  });
+
 
   function clearCover(group,id){
     delete covered[group][id];
@@ -1053,6 +1088,51 @@
     for(const id of Array.isArray(plan.direct)?plan.direct:[])if(data.items[id]?.recipe)direct.add(String(id));
   }
   renderPartChoices();refresh();
+  if(window.bindFF14InventoryImport){
+    function inventoryNow(){
+      return JSON.parse(localStorage.getItem(storageKey)||"{}")||{};
+    }
+    window.bindFF14InventoryImport({
+      items:data.items,
+      preferredItems:()=>{
+        const held=have(), needed=engine.calculate(data,quantities,direct,held);
+        return [...getHandins(needed.netParts,held.items),...needed.intermediates,...needed.materials].map(r=>String(r.id));
+      },
+      readHoldings:()=>{
+        try{return clean(inventoryNow().stock?.items);}catch{return {...stock.items};}
+      },
+      applyHoldings:updates=>{
+        try{
+          const saved=inventoryNow();
+          const next={parts:clean(saved.stock?.parts||stock.parts),items:clean(saved.stock?.items||stock.items)};
+          for(const [id,previous,count] of updates){
+            if(!Object.hasOwn(data.items,id)||(next.items[id]||0)!==previous||
+               !Number.isSafeInteger(count)||count<1||count>maxHeld)return false;
+            next.items[id]=count;
+          }
+          const nextPlans={...plans,...saved.plans,[planKey]:{quantities,direct:[...direct],covered,unsupported:[...unsupportedSelections],unsupportedCleared}};
+          localStorage.setItem(storageKey,JSON.stringify({stock:next,plans:nextPlans}));
+          stock.items=next.items;stock.parts=next.parts;Object.assign(plans,nextPlans);
+          return true;
+        }catch{return false;}
+      },
+      onApplied:(count,unresolved)=>{
+        refresh();
+        showInventoryToast("已更新 "+count+" 筆持有量"+(unresolved?"，"+unresolved+" 格未匯入":"")+"。");
+      }
+    });
+    function showInventoryToast(message){
+      const toast=byId("craft-inventory-toast");
+      toast.textContent=message;toast.hidden=false;
+      clearTimeout(showInventoryToast.timer);
+      showInventoryToast.timer=setTimeout(()=>{toast.hidden=true;},3500);
+    }
+    for(const [label,url] of [
+      ["FINAL FANTASY XIV 道具圖示｜SQUARE ENIX，經 XIVAPI 取得","https://v2.xivapi.com/docs/guides/assets/"],
+      ["道具圖示共用比對｜XIVAPI 遊戲資料","https://github.com/xivapi/ffxiv-datamining"],
+      ["數字辨識字形｜站長提供的遊戲截圖（僅取數字遮罩）",null]
+    ]){const li=el("li");li.append(linkedText(label,url));ui.credits.append(li);}
+  }
   for (const credit of [...(data.credits||[]),...(materialLocations.credits||[])]) {
     const li=el("li");li.append(linkedText(credit.label,credit.url));ui.credits.append(li);
   }
