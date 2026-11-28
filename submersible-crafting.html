@@ -13,10 +13,10 @@
   <script src="assets/submarine-crafting-data.js?v=101" defer></script>
   <script src="assets/submarine-material-locations.js?v=110" defer></script>
   <script src="assets/submersible-crafting-engine.js?v=103" defer></script>
-  <script src="assets/submersible-crafting.js?v=120" defer></script>
+  <script src="assets/submersible-crafting.js?v=126" defer></script>
   <link rel="stylesheet" href="assets/submersible-salvage.css?v=103">
   <link rel="stylesheet" href="assets/submersible-compact.css?v=105">
-  <link rel="stylesheet" href="assets/submersible-crafting.css?v=122">
+  <link rel="stylesheet" href="assets/submersible-crafting.css?v=125">
 </head>
 <body class="page-book-submersible submersible-page sub-crafting-page">
   <header class="site-header shared-site-header">
@@ -93,7 +93,14 @@
               </table>
             </section>
             <section class="craft-lane" id="craft-lane-materials" aria-labelledby="craft-heading-materials">
-              <h2 id="craft-heading-materials" tabindex="-1">基礎素材<span></span></h2>
+              <div class="craft-materials-head">
+                <h2 id="craft-heading-materials" tabindex="-1">基礎素材<span></span></h2>
+                <div class="craft-materials-mode" role="group" aria-label="基礎素材分組方式">
+                  <button type="button" data-material-mode="category" aria-pressed="true">依類別</button>
+                  <button type="button" data-material-mode="area" aria-pressed="false">依地區</button>
+                </div>
+              </div>
+              <span id="craft-materials-status" class="craft-visually-hidden" role="status" aria-atomic="true"></span>
               <table class="craft-ledger craft-base-ledger" role="table"><colgroup><col><col><col><col><col><col></colgroup>
                 <thead role="rowgroup"><tr role="row"><th scope="col">品名</th><th class="craft-base-acquire" scope="col">取得方式</th><th scope="col">持有</th><th scope="col">需求</th><th scope="col">還缺</th><th scope="col">備齊</th></tr></thead>
                 <tbody role="rowgroup" id="craft-materials"></tbody>

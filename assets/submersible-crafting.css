@@ -729,3 +729,36 @@ body.sub-crafting-page {min-block-size:var(--craft-clear-scroll-space,100vh)}
 .sub-crafting-page .craft-timed-name {
  display:inline-block;color:var(--slip-label);font-size:.86em;font-weight:650;white-space:nowrap;
 }
+
+/* v123: keep the area switch on the group header and ET beside its point. */
+.sub-crafting-page .craft-materials-head {
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;
+ background:var(--lane-section-fill);box-shadow:inset 0 -1px var(--lane-section-edge);
+}
+.sub-crafting-page .craft-materials-head > h2 {background:none;box-shadow:none}
+.sub-crafting-page .craft-materials-mode {
+ display:inline-flex;gap:2px;margin:3px 5px 3px auto;padding:2px;border-radius:5px;
+ background:rgb(0 0 0 / .23);
+}
+.sub-crafting-page .craft-materials-mode button {
+ border:0;border-radius:3px;background:transparent;color:#eef9fa;
+ padding:2px 7px;font:650 12px/1.25 system-ui;min-height:23px;white-space:nowrap;cursor:pointer;
+}
+.sub-crafting-page .craft-materials-mode button[aria-pressed=true] {background:#def0f1;color:#163a44}
+.sub-crafting-page .craft-materials-mode button:focus-visible {outline:2px solid #b5edf8;outline-offset:1px}
+.sub-crafting-page .craft-inline-location {display:flex;align-items:baseline;flex-wrap:wrap;gap:0 6px;min-width:0}
+.sub-crafting-page .craft-inline-et {max-width:100%;overflow-wrap:normal;color:var(--slip-label);font-size:11px;font-weight:650;line-height:1.3}
+.sub-crafting-page .craft-inline-et > span {white-space:nowrap}
+@media(max-width:750px) {
+ .sub-crafting-page .craft-materials-mode button {min-height:26px}
+}
+
+/* Region, map and gathering subgroups for region mode only. */
+.sub-crafting-page #craft-lane-materials .craft-base-ledger tr[data-material-region] > th:last-child {
+ background:var(--lane-section-fill);color:var(--lane-section-ink);
+ font-size:12px;letter-spacing:.03em;box-shadow:inset 0 -1px var(--lane-section-edge);
+}
+.sub-crafting-page #craft-lane-materials .craft-base-ledger tr[data-material-method] > th:last-child {
+ background:var(--slip);color:var(--slip-muted);box-shadow:inset 2px 0 var(--group-edge);
+ padding:2px 4px 2px 11px;font-size:11px;letter-spacing:.025em;
+}

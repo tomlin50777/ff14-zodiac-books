@@ -429,6 +429,17 @@
     catch (_) {return new Map();}
   }
   const sourcePrefs=readSourcePrefs();
+  let materialMode="category";
+  const modeButtons=document.querySelectorAll("[data-material-mode]");
+  const areaOrder=new Intl.Collator("zh-TW");
+  for(const button of modeButtons)button.onclick=()=>{
+    if(materialMode===button.dataset.materialMode)return;
+    materialMode=button.dataset.materialMode;
+    for(const option of modeButtons)
+      option.setAttribute("aria-pressed",String(option===button));
+    refresh();
+  };
+
   const materialMeta=new Map();
   const materialLocations=window.FF14_SUBMARINE_MATERIAL_LOCATIONS||{};
   const timedOnly=new Set(materialLocations.timedOnly||[]);
@@ -569,12 +580,121 @@
     return (option.method||channelNames[option.channel])+ "・"+detail;
   }
 
+  function preferredMaterialSource(id,{choices,primary}){
+    const pref=sourcePrefs.get(id);
+    return (pref&&choices.find(o=>o.key===pref||o.legacy===pref))||primary;
+  }
+  const knownAreas=new Set(Object.values(materialLocations.bySource||{}).flatMap(s=>
+    Object.values(s).map(location=>location.area).filter(Boolean)));
+  function materialArea(option){
+    if(option?.channel==="retainer")return ["source:retainer","雇員",1];
+    if(option?.channel==="market")return ["source:market","市場",2];
+    let area=option?.location?.area;
+    if(!area&&option){
+      const candidate=gatherChannels.has(option.channel)?option.text.split("（")[0].trim():
+        ["shop","combat"].includes(option.channel)?option.text.match(/（([^（）]+)）$/)?.[1]:null;
+      if(knownAreas.has(candidate))area=candidate;
+    }
+    return area?["area:"+area,area,0]:["source:unknown","無地區",3];
+  }
+
+  // Geography defines the group across expansions. Anchor each region at its
+  // earliest position in this list, even if only later maps are selected.
+  const materialMapRegions=[
+    [2,[
+      ["薩納蘭",["烏爾達哈來生回廊","中薩納蘭","西薩納蘭","東薩納蘭","南薩納蘭","北薩納蘭"]],
+      ["拉諾西亞",["利姆薩・羅敏薩上層甲板","中拉諾西亞","拉諾西亞低地","西拉諾西亞","東拉諾西亞","拉諾西亞高地","拉諾西亞外地"]],
+      ["黑衣森林",["格里達尼亞舊街","黑衣森林中央林區","黑衣森林北部林區","黑衣森林東部林區","黑衣森林南部林區"]],
+      ["庫爾札斯",["庫爾札斯中央高地"]],
+      ["摩杜納",["摩杜納"]]
+    ]],
+    [3,[
+      ["庫爾札斯",["伊修加爾德上層","庫爾札斯西部高地"]],
+      ["阿巴拉提亞",["阿巴拉提亞雲海","魔大陸阿濟茲拉"]],
+      ["德拉瓦尼亞",["德拉瓦尼亞山麓地","德拉瓦尼亞雲海","德拉瓦尼亞河谷地","田園郡"]]
+    ]],
+    [4,[
+      ["基拉巴尼亞",["基拉巴尼亞邊區","基拉巴尼亞山區","基拉巴尼亞湖區"]],
+      ["奧薩德",["紅玉海","延夏"]]
+    ]],
+    [5,[
+      ["諾弗蘭特",["珂露西亞島","安穆・艾蘭","伊爾美格","拉凱提卡大森林"]]
+    ]],
+    [6,[
+      ["近東",["薩維奈島"]],
+      ["月球",["嘆息海"]]
+    ]]
+  ];
+  const materialRegionOrder=new Map(),materialMapOrder=new Map();
+  for(const [version,regions] of materialMapRegions){
+    for(const [regionIndex,[region,maps]] of regions.entries()){
+      if(!materialRegionOrder.has(region))
+        materialRegionOrder.set(region,{version,regionIndex,key:version+":"+regionIndex});
+      const anchor=materialRegionOrder.get(region);
+      for(const [index,area] of maps.entries())
+        materialMapOrder.set(area,{version,region,anchor,index});
+    }
+  }
+  function compareMaterialAreas(a,b){
+    return a.rank-b.rank||
+      (a.map?.anchor.version??Infinity)-(b.map?.anchor.version??Infinity)||
+      (a.map?.anchor.regionIndex??Infinity)-(b.map?.anchor.regionIndex??Infinity)||
+      (a.map?.version??Infinity)-(b.map?.version??Infinity)||
+      (a.map?.index??Infinity)-(b.map?.index??Infinity)||
+      areaOrder.compare(a.label,b.label)||(a.method?.rank??0)-(b.method?.rank??0);
+  }
+  const materialMethods=[
+    ["botany","園藝"],["mining","採礦"],["fishing","釣魚"],
+    ["shop","NPC／商店"],["combat","怪物／戰鬥"],["voyage","航行"],["reduce","精選"]
+  ];
+  const materialMethodOrder=new Map(materialMethods.map(([channel,label],rank)=>[channel,{label,rank}]));
+  const otherMaterialMethod={label:"其他",rank:materialMethods.length};
+  function materialAreaGroup(option){
+    const [areaKey,label,rank]=materialArea(option);
+    const map=rank===0?materialMapOrder.get(label):null;
+    const method=rank===0?(materialMethodOrder.get(option?.channel)||otherMaterialMethod):null;
+    return {areaKey,label,rank,map,method,key:method?areaKey+"|"+method.rank:areaKey};
+  }
+  function paintMaterialAreas(body,rows){
+    const buckets=new Map();
+    for(const row of rows){
+      const area=materialAreaGroup(preferredMaterialSource(row.id,getMaterialMeta(row.id)));
+      if(!buckets.has(area.key))buckets.set(area.key,{...area,rows:[]});
+      buckets.get(area.key).rows.push(row);
+    }
+    const sections=[...buckets.values()].sort(compareMaterialAreas);
+    function sectionTitle(kind,key,label,aliases={}){
+      const tr=el("tr",null,"craft-base-group");
+      Object.assign(tr.dataset,aliases,{[kind]:key});
+      const th=el("th",label);th.colSpan=6;
+      tr.append(th);body.append(tr);
+    }
+    let lastRegion=null,lastArea=null;
+    for(const section of sections){
+      if(section.rank===0){
+        const region=section.map?.region||"其他地區";
+        const regionKey=section.map?.anchor.key??"unknown";
+        if(lastRegion!==regionKey){
+          const sameName=region===section.label;
+          sectionTitle("materialRegion",regionKey,region,sameName?{materialArea:section.areaKey}:{});
+          lastRegion=regionKey;
+          if(sameName)lastArea=section.areaKey;
+        }
+      }
+      if(lastArea!==section.areaKey){
+        sectionTitle("materialArea",section.areaKey,section.label);
+        lastArea=section.areaKey;
+      }
+      if(section.method)sectionTitle("materialMethod",section.method.rank,section.method.label);
+      for(const row of section.rows)body.append(ledgerRow(row,"items",true,false));
+    }
+  }
+
   function makeMaterialSource(row,name,meta){
     const {group,choices,extra,primary,timed}=meta;
     const cell=el("td",null,"craft-base-acquire");
     if(!primary){cell.textContent="來源待查";cell.classList.add("craft-fulfilled");return cell;}
-    const pref=sourcePrefs.get(row.id);
-    const chosen=(pref&&choices.find(o=>o.key===pref||o.legacy===pref))||primary;
+    const chosen=preferredMaterialSource(row.id,meta);
     const appendTiming=(host,option)=>{
       if(option.location?.time)host.append(el("span",option.location.time,"craft-timed"));
     };
@@ -591,7 +711,19 @@
       btn.addEventListener("click",()=>showMaterialLocation(btn,option.location,row.id,option.url));
       return btn;
     };
-    if(choices.length===1){cell.append(sourceView(chosen));return cell;}
+    function renderCurrent(host,option){
+      const view=sourceView(option);
+      const time=timed.includes(option)?option.location?.time:null;
+      if(!time){host.replaceChildren(view);return;}
+      const line=el("div",null,"craft-inline-location");
+      const et=el("span",null,"craft-inline-et");
+      for(const [index,part] of time.split("／").entries()){
+        if(index)et.append(el("wbr"));
+        et.append(el("span",(index?"／":"")+part.trim().replace(/\s+/g," ")));
+      }
+      line.append(view,et);host.replaceChildren(line);
+    }
+    if(choices.length===1){renderCurrent(cell,chosen);return cell;}
     const head=el("div",null,"craft-base-source-head"),current=el("div",null,"craft-base-current");
     const arrow=el("button","▾","craft-base-arrow");
     arrow.type="button";
@@ -607,7 +739,7 @@
       list.hidden=!list.hidden;
       arrow.setAttribute("aria-expanded",String(!list.hidden));
     });
-    current.append(sourceView(chosen));
+    renderCurrent(current,chosen);
     head.append(current,arrow);
     list.append(el("legend","主要來源"));
     for(const option of choices){
@@ -615,16 +747,26 @@
       const radio=el("input");
       radio.type="radio";radio.name="craft-base-primary-"+row.id;
       radio.checked=option===chosen;
+      radio.dataset.materialSource=row.id+":"+choices.indexOf(option);
       const title=materialSourceText(option,group);
       radio.setAttribute("aria-label",title);
       radio.addEventListener("change",()=>{
         if(!radio.checked)return;
+        const previousArea=materialAreaGroup(preferredMaterialSource(row.id,meta)).key;
         const latest=readSourcePrefs();
         latest.set(row.id,option.key);
         sourcePrefs.set(row.id,option.key);
         try{localStorage.setItem(sourcePrefsKey,JSON.stringify(Object.fromEntries(latest)));}
         catch(_){byId("craft-storage-warning").hidden=false;}
-        current.replaceChildren(sourceView(option));
+        renderCurrent(current,option);
+        const destination=materialAreaGroup(option);
+        if(materialMode==="area"&&previousArea!==destination.key){
+          const keyboard=radio.matches(":focus-visible")&&document.activeElement===radio;
+          refresh();
+          if(keyboard&&document.activeElement?.dataset.materialSource===radio.dataset.materialSource)
+            document.activeElement.closest("tr")?.scrollIntoView({block:"nearest"});
+          byId("craft-materials-status").textContent=name+"已移到："+destination.label+(destination.method?"・"+destination.method.label:"");
+        }
       });
       if(option.location){
         const select=el("label",null,"craft-location-select");
@@ -657,6 +799,11 @@
     heading.textContent=" · "+format(visible.length)+" 項";
     const body=document.createDocumentFragment();
     const base=host===ui.materials, recipe=host===ui.intermediates;
+    if(base&&materialMode==="area"){
+      paintMaterialAreas(body,visible);
+      host.replaceChildren(body);
+      return visible.length;
+    }
     const groups=base?materialGroups:[...recipeJobs,"職業待查","非製作素材"].map(job=>[job,job]);
     const grouped=new Map(groups.map(([key,label])=>[key,{label,rows:[]}]));
     for(const row of visible){
@@ -754,7 +901,7 @@
   function refresh() {
     const active=document.activeElement;
     const key=active?.dataset.stockInput, raw=key===undefined?null:active.value;
-    const focus=key!==undefined?["stock-input",key]:active?.dataset.stockCover?["stock-cover",active.dataset.stockCover]:active?.dataset.directId?["direct-id",active.dataset.directId]:active?.dataset.recipeToggle?["recipe-toggle",active.dataset.recipeToggle]:active?.dataset.baseSourceToggle?["base-source-toggle",active.dataset.baseSourceToggle]:active?.dataset.locationTrigger?["location-trigger",active.dataset.locationTrigger]:null;
+    const focus=key!==undefined?["stock-input",key]:active?.dataset.stockCover?["stock-cover",active.dataset.stockCover]:active?.dataset.directId?["direct-id",active.dataset.directId]:active?.dataset.recipeToggle?["recipe-toggle",active.dataset.recipeToggle]:active?.dataset.baseSourceToggle?["base-source-toggle",active.dataset.baseSourceToggle]:active?.dataset.materialSource?["material-source",active.dataset.materialSource]:active?.dataset.locationTrigger?["location-trigger",active.dataset.locationTrigger]:null;
     const cursor=key===undefined?null:active.selectionStart;
     const opened=new Set(Array.from(document.querySelectorAll("details[data-stock-details][open],fieldset[data-stock-details]:not([hidden])"),x=>x.dataset.stockDetails));
     const held=have();
